@@ -121,8 +121,8 @@ It lives outside the repository, in `%USERPROFILE%\.mi-estudio` (`mi-estudio-rel
 `keystore.properties`). Keep a backup of that folder somewhere safe.
 
 The Release workflow reads it from four repository secrets. To set them with the
-[GitHub CLI](https://cli.github.com/) from Git Bash, without the passwords ever showing on the
-screen:
+[GitHub CLI](https://cli.github.com/) from **Git Bash** (these commands do not work in PowerShell),
+without the passwords ever showing on the screen:
 
 ```bash
 cd ~/.mi-estudio

@@ -10,6 +10,10 @@ Android APK on its [GitHub Release](https://github.com/zxk1019/Keystone/releases
 ### Changed
 
 - Electron 45 and newer versions of the other libraries.
+- The Android app is signed with a new key, because the old one was lost. Android does not
+  install it over the app you have: uninstall Keystone from the phone first and then install
+  the new APK. To keep your data, turn on sync before uninstalling, or use Settings → Export
+  backup and import it in the new app.
 
 ## [1.6.2] - 2026-11-03
 
