@@ -2,12 +2,14 @@ import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Download, Monitor, Moon, Pencil, Sun, Upload, type LucideIcon } from 'lucide-react'
 import { LANGUAGES, THEMES, type Language, type ThemeSetting } from '@shared/types'
+import type { ImportResult } from '@shared/api'
 import Button from '../../components/Button'
 import PageHeader from '../../components/PageHeader'
 import { inputClass, segmentClass, segmentedClass } from '../../components/styles'
 import { platform } from '../../platform'
 import { useNavigationStore } from '../../store/navigationStore'
 import { useSettingsStore } from '../../store/settingsStore'
+import DailyBackups from './DailyBackups'
 import EyeBreakSection from './EyeBreakSection'
 import NotificationsSection from './NotificationsSection'
 import SpotifySection from './SpotifySection'
@@ -51,10 +53,11 @@ export default function SettingsPage(): JSX.Element | null {
     }
   }
 
-  const handleImport = async (): Promise<void> => {
+  /** From a file or from one of the daily backups */
+  const handleImport = async (restore: () => Promise<ImportResult>): Promise<void> => {
     setStatus(null)
     try {
-      const result = await platform.importData()
+      const result = await restore()
       if (result.status === 'imported') {
         setStatus({ kind: 'success', text: t('settings.data.imported') })
       } else if (result.status === 'invalid') {
@@ -132,10 +135,11 @@ export default function SettingsPage(): JSX.Element | null {
           <Button icon={Download} onClick={handleExport}>
             {t('settings.data.export')}
           </Button>
-          <Button icon={Upload} onClick={handleImport}>
+          <Button icon={Upload} onClick={() => handleImport(platform.importData)}>
             {t('settings.data.import')}
           </Button>
         </div>
+        <DailyBackups onRestore={(date) => handleImport(() => platform.restoreBackup(date))} />
         {status && (
           <p
             role="status"

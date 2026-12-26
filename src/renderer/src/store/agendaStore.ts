@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { SaveSlotResult } from '@shared/api'
-import type { AgendaData, AgendaItem, Draft, ScheduleSlot, Subject } from '@shared/types'
+import type { AgendaData, AgendaItem, Draft, Holiday, ScheduleSlot, Subject } from '@shared/types'
 import { platform } from '../platform'
 
 interface AgendaState {
@@ -15,6 +15,8 @@ interface AgendaState {
   saveItem: (item: Draft<AgendaItem>) => Promise<void>
   setItemDone: (id: string, done: boolean) => Promise<void>
   deleteItem: (id: string) => Promise<void>
+  saveHoliday: (holiday: Draft<Holiday>) => Promise<void>
+  deleteHoliday: (id: string) => Promise<void>
 }
 
 export const useAgendaStore = create<AgendaState>((set) => ({
@@ -30,5 +32,7 @@ export const useAgendaStore = create<AgendaState>((set) => ({
   deleteSlot: async (id) => set({ agenda: await platform.deleteScheduleSlot(id) }),
   saveItem: async (item) => set({ agenda: await platform.saveItem(item) }),
   setItemDone: async (id, done) => set({ agenda: await platform.setItemDone(id, done) }),
-  deleteItem: async (id) => set({ agenda: await platform.deleteItem(id) })
+  deleteItem: async (id) => set({ agenda: await platform.deleteItem(id) }),
+  saveHoliday: async (holiday) => set({ agenda: await platform.saveHoliday(holiday) }),
+  deleteHoliday: async (id) => set({ agenda: await platform.deleteHoliday(id) })
 }))

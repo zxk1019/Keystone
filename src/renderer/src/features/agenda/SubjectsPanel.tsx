@@ -21,7 +21,7 @@ export default function SubjectsPanel({
   const { t } = useTranslation()
 
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-3 rounded-xl border border-zinc-200 p-4 lg:w-56 dark:border-zinc-800">
+    <aside className="flex w-full shrink-0 flex-col gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
       <h2 className="font-semibold">{t('subjects.title')}</h2>
 
       {subjects.length === 0 ? (

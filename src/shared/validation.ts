@@ -1,4 +1,5 @@
 import { habitMarkId, sortHabitMarks, sortHabits } from './habits'
+import { sortHolidays } from './holidays'
 import { isValidTime, sortSubjects, timeToMinutes } from './schedule'
 import {
   AGENDA_ITEM_TYPES,
@@ -24,6 +25,7 @@ import {
   type EyeBreakSettings,
   type Habit,
   type HabitMark,
+  type Holiday,
   type NotificationSettings,
   type ScheduleSlot,
   type Settings,
@@ -39,6 +41,7 @@ export const MAX_NAME_LENGTH = 40
 export const MAX_ROOM_LENGTH = 20
 export const MAX_TITLE_LENGTH = 120
 export const MAX_TOPICS_LENGTH = 500
+export const MAX_NOTES_LENGTH = 2000
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
@@ -268,7 +271,18 @@ export function parseAgendaItem(value: unknown, subjectIds: Set<string>): Agenda
   if (item.done && typeof value.completedAt === 'string') item.completedAt = value.completedAt
   const topics = cleanText(value.topics, MAX_TOPICS_LENGTH)
   if (type === 'exam' && topics) item.topics = topics
+  const notes = cleanText(value.notes, MAX_NOTES_LENGTH)
+  if (notes) item.notes = notes
   return item
+}
+
+export function parseHoliday(value: unknown): Holiday | null {
+  if (!isRecord(value) || !isId(value.id)) return null
+  const name = cleanText(value.name, MAX_NAME_LENGTH)
+  const { start, end } = value
+  if (!name || typeof start !== 'string' || typeof end !== 'string') return null
+  if (!DATE_PATTERN.test(start) || !DATE_PATTERN.test(end) || end < start) return null
+  return { id: value.id, name, start, end }
 }
 
 export function parseHabit(value: unknown): Habit | null {
@@ -330,10 +344,11 @@ export function parseSyncMeta(value: unknown): SyncMeta {
  * Returns the data if it looks like a data file of the app, or null if it does not.
  * Invalid entries inside the lists are dropped instead of rejecting the whole file.
  * Version 1 files (from before sync) come back with no sync bookkeeping, and files from before
- * habits (1 and 2) with no habits: whoever loads them decides what else to do (see DataStore).
+ * habits (1 and 2) or holidays (1 to 3) with none: whoever loads them decides what else to do
+ * (see DataStore).
  */
 export function parseAppData(value: unknown): AppData | null {
-  if (!isRecord(value) || ![1, 2, DATA_VERSION].includes(value.version as number)) return null
+  if (!isRecord(value) || ![1, 2, 3, DATA_VERSION].includes(value.version as number)) return null
   const { subjects, schedule, items } = value
   if (!Array.isArray(subjects) || !Array.isArray(schedule) || !Array.isArray(items)) return null
 
@@ -348,6 +363,9 @@ export function parseAppData(value: unknown): AppData | null {
     subjects: validSubjects,
     schedule: parseList(schedule, (slot) => parseScheduleSlot(slot, subjectIds)),
     items: parseList(items, (item) => parseAgendaItem(item, subjectIds)),
+    holidays: sortHolidays(
+      Array.isArray(value.holidays) ? parseList(value.holidays, parseHoliday) : []
+    ),
     habits,
     habitMarks: sortHabitMarks(parseList(marks, (mark) => parseHabitMark(mark, habitIds))),
     sync: parseSyncMeta(value.version === 1 ? undefined : value.sync)

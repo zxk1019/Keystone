@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSameDay } from 'date-fns'
 import { Plus } from 'lucide-react'
+import { holidayOn } from '@shared/holidays'
 import { timeToMinutes } from '@shared/schedule'
-import type { AgendaItem, ScheduleSlot, Subject } from '@shared/types'
+import type { AgendaItem, Holiday, ScheduleSlot, Subject } from '@shared/types'
 import { toDateKey, weekdayName } from '../../lib/dates'
 import { slotTitle } from '../../lib/scheduleLayout'
 import ItemChip from './ItemChip'
@@ -30,6 +31,8 @@ interface WeekGridProps {
   hours: { start: number; end: number }
   /** When given, a row above the hours shows each day's homework, exams, projects and events */
   items?: Map<string, AgendaItem[]>
+  /** Days without classes: their name goes under the date and their classes are hidden */
+  holidays?: Holiday[]
   /** When given, today is highlighted and a line marks the current time */
   now?: Date
   onEmptyClick?: (weekday: number, hour: number) => void
@@ -46,6 +49,7 @@ export default function WeekGrid({
   subjects,
   hours,
   items,
+  holidays = [],
   now,
   onEmptyClick,
   onSlotClick,
@@ -66,6 +70,9 @@ export default function WeekGrid({
   }
   const isToday = (column: GridColumn): boolean =>
     Boolean(now && column.date && isSameDay(column.date, now))
+
+  const holidayOf = (column: GridColumn): Holiday | undefined =>
+    column.date && holidayOn(holidays, toDateKey(column.date))
 
   // On a phone the week does not fit: it scrolls sideways, starting at today
   const scroller = useRef<HTMLDivElement>(null)
@@ -102,6 +109,14 @@ export default function WeekGrid({
                   }`}
                 >
                   {column.date.getDate()}
+                </span>
+              )}
+              {holidayOf(column) && (
+                <span
+                  title={holidayOf(column)?.name}
+                  className="w-full truncate px-1 text-center text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                >
+                  {holidayOf(column)?.name}
                 </span>
               )}
             </div>
@@ -192,7 +207,7 @@ export default function WeekGrid({
                 )}
 
                 {slots
-                  .filter((slot) => slot.weekday === column.weekday)
+                  .filter((slot) => slot.weekday === column.weekday && !holidayOf(column))
                   .map((slot) => (
                     <SlotBlock
                       key={slot.id}

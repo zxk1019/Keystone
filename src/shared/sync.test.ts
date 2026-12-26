@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   SHARED_SETTINGS_KEY,
   applyRemote,
+  downloadAgain,
   forAccount,
   markAllPending,
   markPushed,
@@ -300,6 +301,37 @@ describe('applyRemote', () => {
     const deleted = applyRemote(added.data, [remote('habits/read', 300, null)], 1000)
     expect(deleted.data.habitMarks).toEqual([])
     expect(deleted.data.sync.pending).toEqual(['habitMarks/read/2026-10-21'])
+  })
+
+  it('syncs holidays with keys that the Firestore rules of version 1.6 already accept', () => {
+    const christmas = { id: 'x', name: 'Navidad', start: '2026-12-22', end: '2027-01-07' }
+    const before = createDefaultData()
+    const meta = trackChanges(before, { ...before, holidays: [christmas] }, 200)
+    expect(meta.pending).toEqual(['settings/holiday-x'])
+
+    const added = applyRemote(before, [remote('settings/holiday-x', 200, christmas)], 1000)
+    expect(added.data.holidays).toEqual([christmas])
+    expect(added.agendaChanged).toBe(true)
+    expect(added.settingsChanged).toBe(false)
+    const deleted = applyRemote(added.data, [remote('settings/holiday-x', 300, null)], 1000)
+    expect(deleted.data.holidays).toEqual([])
+  })
+
+  it('gets the notes an older version of the app skipped, but keeps the changes made here', () => {
+    const withNotes = { ...homework, notes: 'Pagina 45' }
+    const old = syncedData()
+    // The same change: without downloadAgain it does not count as newer
+    const same = [remote('items/hw-1', 100, withNotes)]
+    expect(applyRemote(old, same, 1000).data.items[0].notes).toBeUndefined()
+
+    const updated = { ...old, sync: downloadAgain(old.sync) }
+    expect(updated.sync.account?.cursor).toBe('')
+    expect(applyRemote(updated, same, 1000).data.items[0].notes).toBe('Pagina 45')
+
+    const waiting = { ...old.sync, changes: { 'items/hw-1': { at: 500 } }, pending: ['items/hw-1'] }
+    const edited = { ...old, sync: downloadAgain(waiting) }
+    expect(applyRemote(edited, same, 1000).data.items[0].notes).toBeUndefined()
+    expect(edited.sync.pending).toEqual(['items/hw-1'])
   })
 
   it('keeps the study mode of each device', () => {

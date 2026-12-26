@@ -152,6 +152,17 @@ export interface AgendaItem {
   completedAt?: string
   /** Exams only: topics that will be tested */
   topics?: string
+  /** Free text: the instructions, links... */
+  notes?: string
+}
+
+/** Days without classes, both included: a single day off or a whole vacation. */
+export interface Holiday {
+  id: string
+  name: string
+  /** "YYYY-MM-DD" */
+  start: string
+  end: string
 }
 
 /** A habit to keep, e.g. "Read 20 minutes", on some days of the week. */
@@ -186,10 +197,13 @@ export type Draft<T extends { id: string }> = Omit<T, 'id'> & { id?: string }
 export type HabitDraft = Omit<Draft<Habit>, 'createdOn'>
 
 /**
- * 2 added the sync bookkeeping and 3 the habits. Files of older versions are converted when
- * they are read.
+ * 2 added the sync bookkeeping, 3 the habits and 4 the holidays and the notes of the tasks.
+ * Files of older versions are converted when they are read.
  */
-export const DATA_VERSION = 3
+export const DATA_VERSION = 4
+
+/** Automatic backups each device keeps, one per day of use; the oldest ones are deleted */
+export const MAX_DAILY_BACKUPS = 14
 
 /** When a synced record last changed; a deleted record keeps its entry so the deletion syncs too. */
 export interface RecordChange {
@@ -214,6 +228,7 @@ export interface AppData {
   subjects: Subject[]
   schedule: ScheduleSlot[]
   items: AgendaItem[]
+  holidays: Holiday[]
   habits: Habit[]
   habitMarks: HabitMark[]
   sync: SyncMeta
@@ -226,7 +241,7 @@ export interface HabitsData {
 }
 
 /** The part of the data the agenda screens work with. */
-export type AgendaData = Pick<AppData, 'subjects' | 'schedule' | 'items'>
+export type AgendaData = Pick<AppData, 'subjects' | 'schedule' | 'items' | 'holidays'>
 
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   enabled: true,
@@ -285,6 +300,7 @@ export function createDefaultData(): AppData {
     subjects: [],
     schedule: [],
     items: [],
+    holidays: [],
     habits: [],
     habitMarks: [],
     sync: { changes: {}, pending: [] }

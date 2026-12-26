@@ -87,6 +87,7 @@ export default function TaskRow({
             </span>
           )}
           {item.topics && <span className="truncate">{item.topics}</span>}
+          {item.notes && <span className="truncate">{item.notes}</span>}
         </span>
       </button>
     </div>

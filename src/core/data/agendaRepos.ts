@@ -1,8 +1,15 @@
 import type { SaveSlotResult } from '@shared/api'
+import { sortHolidays } from '@shared/holidays'
 import { compareItems } from '@shared/items'
 import { findOverlap, sortSlots, sortSubjects } from '@shared/schedule'
 import type { AgendaData, AgendaItem } from '@shared/types'
-import { isRecord, parseAgendaItem, parseScheduleSlot, parseSubject } from '@shared/validation'
+import {
+  isRecord,
+  parseAgendaItem,
+  parseHoliday,
+  parseScheduleSlot,
+  parseSubject
+} from '@shared/validation'
 import type { DataStore } from './dataStore'
 
 /** Replaces the entry with the same id, or adds it at the end. */
@@ -19,8 +26,8 @@ function withId(draft: unknown): Record<string, unknown> {
 }
 
 export function agendaOf(store: DataStore): AgendaData {
-  const { subjects, schedule, items } = store.get()
-  return { subjects, schedule, items }
+  const { subjects, schedule, items, holidays } = store.get()
+  return { subjects, schedule, items, holidays }
 }
 
 export class SubjectsRepo {
@@ -72,6 +79,29 @@ export class ScheduleRepo {
     this.store.update((data) => ({
       ...data,
       schedule: data.schedule.filter((slot) => slot.id !== id)
+    }))
+    return agendaOf(this.store)
+  }
+}
+
+/** Days off and vacations: the days without classes. */
+export class HolidaysRepo {
+  constructor(private readonly store: DataStore) {}
+
+  save(draft: unknown): AgendaData {
+    const holiday = parseHoliday(withId(draft))
+    if (!holiday) throw new Error('Invalid holiday')
+    this.store.update((data) => ({
+      ...data,
+      holidays: sortHolidays(upsert(data.holidays, holiday))
+    }))
+    return agendaOf(this.store)
+  }
+
+  delete(id: unknown): AgendaData {
+    this.store.update((data) => ({
+      ...data,
+      holidays: data.holidays.filter((holiday) => holiday.id !== id)
     }))
     return agendaOf(this.store)
   }

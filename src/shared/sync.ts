@@ -1,5 +1,6 @@
 import type { SyncError } from './firebase'
 import { sortHabitMarks, sortHabits } from './habits'
+import { sortHolidays } from './holidays'
 import { compareItems } from './items'
 import { sortSlots, sortSubjects } from './schedule'
 import {
@@ -15,6 +16,7 @@ import {
   parseAgendaItem,
   parseHabit,
   parseHabitMark,
+  parseHoliday,
   parseScheduleSlot,
   parseSubject,
   sanitizeSettings
@@ -58,6 +60,13 @@ const SYNC_COLLECTIONS: SyncCollection[] = [...RECORD_COLLECTIONS, 'settings']
 export type SharedSettings = Pick<Settings, 'language' | 'notifications' | 'study'>
 export const SHARED_SETTINGS_KEY = 'settings/shared'
 
+/**
+ * Each holiday is a record "settings/holiday-<id>" and not a collection of its own: the
+ * Firestore rules users already pasted in their projects accept those keys. With a new
+ * collection the whole sync would fail until they pasted the new rules.
+ */
+const HOLIDAY_ID_PREFIX = 'holiday-'
+
 export function sharedSettings({ language, notifications, study }: Settings): SharedSettings {
   return { language, notifications, study }
 }
@@ -88,6 +97,9 @@ function recordsByKey(data: AppData): Map<string, unknown> {
   const records = new Map<string, unknown>()
   for (const collection of RECORD_COLLECTIONS) {
     for (const record of data[collection]) records.set(syncKey(collection, record.id), record)
+  }
+  for (const holiday of data.holidays) {
+    records.set(syncKey('settings', HOLIDAY_ID_PREFIX + holiday.id), holiday)
   }
   records.set(SHARED_SETTINGS_KEY, sharedSettings(data.settings))
   return records
@@ -179,9 +191,23 @@ export function withCursor(meta: SyncMeta, cursor: string): SyncMeta {
   return meta.account ? { ...meta, account: { ...meta.account, cursor } } : meta
 }
 
+/**
+ * For data from an older version of the app, which skipped what it did not know (the habits,
+ * the holidays, the notes of the tasks): the next sync downloads everything again. The tasks
+ * already on this device forget when they changed, or the copy with the notes, which has the
+ * same time, would not count as newer. Those still waiting to upload stay as they are.
+ */
+export function downloadAgain(meta: SyncMeta): SyncMeta {
+  const pending = new Set(meta.pending)
+  const changes = Object.fromEntries(
+    Object.entries(meta.changes).filter(([key]) => !key.startsWith('items/') || pending.has(key))
+  )
+  return withCursor({ ...meta, changes }, '')
+}
+
 export interface MergeResult {
   data: AppData
-  /** Subjects, timetable, tasks or habits changed, so the screens must reload */
+  /** Subjects, timetable, tasks, holidays or habits changed, so the screens must reload */
   agendaChanged: boolean
   settingsChanged: boolean
 }
@@ -266,6 +292,7 @@ export function applyRemote(data: AppData, remote: SyncRecord[], now: number): M
   const subjects = new Map(data.subjects.map((subject) => [subject.id, subject]))
   const schedule = new Map(data.schedule.map((slot) => [slot.id, slot]))
   const items = new Map(data.items.map((item) => [item.id, item]))
+  const holidays = new Map(data.holidays.map((holiday) => [holiday.id, holiday]))
   const habits = new Map(data.habits.map((habit) => [habit.id, habit]))
   const habitMarks = new Map(data.habitMarks.map((mark) => [mark.id, mark]))
   let settings = data.settings
@@ -292,6 +319,9 @@ export function applyRemote(data: AppData, remote: SyncRecord[], now: number): M
       ok = applyTo(habitMarks, target.id, record.data, (value) =>
         parseHabitMark(value, referencedHabit(value))
       )
+    } else if (target.id.startsWith(HOLIDAY_ID_PREFIX)) {
+      const id = target.id.slice(HOLIDAY_ID_PREFIX.length)
+      ok = applyTo(holidays, id, record.data, parseHoliday)
     } else if (record.key === SHARED_SETTINGS_KEY && isRecord(record.data)) {
       // Only the shared part: the other device can never change this one's theme or Spotify
       const { language, notifications, study } = record.data
@@ -310,6 +340,7 @@ export function applyRemote(data: AppData, remote: SyncRecord[], now: number): M
     subjects: sortSubjects([...subjects.values()]),
     schedule: sortSlots([...schedule.values()]),
     items: [...items.values()].sort(compareItems),
+    holidays: sortHolidays([...holidays.values()]),
     habits: sortHabits([...habits.values()]),
     habitMarks: sortHabitMarks([...habitMarks.values()]),
     // A newer version from the cloud replaces whatever this device had waiting to upload

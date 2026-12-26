@@ -13,7 +13,8 @@ import {
   type TimerState
 } from '@shared/studyTimer'
 import { DEVICE_STUDY_MODE, type Settings } from '@shared/types'
-import { ItemsRepo, ScheduleRepo, SubjectsRepo } from '@core/data/agendaRepos'
+import { HolidaysRepo, ItemsRepo, ScheduleRepo, SubjectsRepo } from '@core/data/agendaRepos'
+import { AutoBackup } from '@core/data/autoBackup'
 import { DataStore } from '@core/data/dataStore'
 import { HabitsRepo } from '@core/data/habitsRepo'
 import { SettingsRepo } from '@core/data/settingsRepo'
@@ -21,7 +22,7 @@ import { createTranslator } from '@core/i18n'
 import { phaseNotification, trayStatus } from '@core/studyText'
 import { StudyTimer } from '@core/studyTimer'
 import { SyncService } from '@core/sync/service'
-import { nodeTextFile } from './data/nodeTextFile'
+import { nodeBackupFolder, nodeTextFile } from './data/nodeTextFile'
 import { NotificationLog } from './data/notificationLog'
 import { EyeBreakService } from './eyeBreak'
 import { isUserBusy } from './fullscreen'
@@ -47,6 +48,9 @@ import { Updater } from './updater'
 const APP_ID = 'com.miestudio.app'
 const DATA_FOLDER = 'Mi Estudio'
 
+/** The app stays open for days in the tray, so it looks often whether a new day has begun */
+const BACKUP_CHECK_MS = 30 * 60 * 1000
+
 // A separate data folder for tests and experiments, so they never touch the real data:
 // MI_ESTUDIO_DATA_DIR=C:\temp\pruebas npm run dev
 const customDataDir = process.env['MI_ESTUDIO_DATA_DIR']
@@ -70,6 +74,7 @@ async function start(): Promise<void> {
 
   const userData = app.getPath('userData')
   const store = await DataStore.open(nodeTextFile(join(userData, 'mi-estudio-data.json')))
+  const backups = new AutoBackup(store, nodeBackupFolder(join(userData, 'copias')))
   const settings = new SettingsRepo(store)
   const items = new ItemsRepo(store)
   const notifier = new Notifier({
@@ -214,7 +219,9 @@ async function start(): Promise<void> {
     subjects: new SubjectsRepo(store),
     schedule: new ScheduleRepo(store),
     items,
+    holidays: new HolidaysRepo(store),
     habits: new HabitsRepo(store),
+    backups,
     notifier,
     studyTimer,
     eyeBreak,
@@ -253,6 +260,8 @@ async function start(): Promise<void> {
   eyeBreak.start()
   sync.start()
   updater.start()
+  void backups.run()
+  setInterval(() => void backups.run(), BACKUP_CHECK_MS)
   // Keeps the minutes in the tray tooltip up to date
   setInterval(refreshTrayStatus, 15_000)
 }

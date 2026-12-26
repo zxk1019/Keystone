@@ -22,9 +22,9 @@ English · [Español](README.es.md)
 
 - **Today**: the classes of the day with the current one highlighted, what is due today and
   tomorrow, overdue homework and the next exams.
-- **Agenda**: a weekly timetable with colored subjects, and a month view with all your
-  homework, exams, projects and events.
-- **Tasks**: homework, exams, projects and events with priorities, topics and filters.
+- **Agenda**: a weekly timetable with colored subjects, holidays and vacations, and a month
+  view with all your homework, exams, projects and events.
+- **Tasks**: homework, exams, projects and events with priorities, topics, notes and filters.
 - **Reminders**: a daily summary, exams a few days before, overdue work and quiet hours. Mark a
   task as done straight from the notification. They also arrive on the phone with the app
   closed.
@@ -107,7 +107,9 @@ when Keystone asks, so reminders arrive on time.
   the background and installs it the next time it starts. A banner lets you restart right
   away. You can also check in **Settings → Updates**.
 - **Phone**: when you open Keystone it checks for a new version and offers to download the new
-  APK. Install it over the current one: your data stays.
+  APK. Install it over the current one: your data stays. The exception is going from 1.6.2 or
+  older to a newer version: follow the steps in the [changelog](CHANGELOG.md) first, or you
+  will lose the data on the phone.
 
 ## Sync between your PC and your phone
 
@@ -130,7 +132,7 @@ copy the rules, is in **Settings → Sync**. In short:
 6. In Keystone, choose **Create account**. On your other device, enter the same project ID and key
    and sign in with the same account.
 
-Subjects, timetable, tasks, habits and the shared settings sync. If the same thing changes on
+Subjects, timetable, holidays, tasks, habits and the shared settings sync. If the same thing changes on
 both devices, the last change wins.
 
 ## Spotify (optional)

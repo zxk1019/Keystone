@@ -74,7 +74,10 @@ export default function NotificationsSection({
           />
         </SettingsRow>
 
-        <SettingsRow label={t('settings.notifications.overdueRepeat')}>
+        <SettingsRow
+          label={t('settings.notifications.overdueRepeat')}
+          hint={t('settings.notifications.overdueRepeatHint')}
+        >
           <select
             value={options.overdueRepeatHours}
             onChange={(event) =>

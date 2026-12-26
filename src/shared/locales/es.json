@@ -51,6 +51,8 @@
     "priority": "Prioridad",
     "topics": "Temas que entran (opcional)",
     "topicsPlaceholder": "Temas 3 y 4, ejercicios de repaso",
+    "notes": "Notas (opcional)",
+    "notesPlaceholder": "Enunciado, enlaces, material que hay que llevar...",
     "done": "Hecho",
     "errorTitle": "Escribe un título.",
     "errorDate": "Elige una fecha.",
@@ -95,6 +97,7 @@
     "next": "Siguiente",
     "weekend": "Hoy no hay clase. ¡Disfruta del fin de semana!",
     "noClasses": "Hoy no tienes clases.",
+    "holiday": "Hoy no hay clase: {{name}}.",
     "noSchedule": "Aún no has puesto tu horario.",
     "pending": "Pendientes",
     "nothingPending": "No tienes nada pendiente para hoy ni para mañana.",
@@ -331,6 +334,20 @@
       "event": "Evento"
     }
   },
+  "holidays": {
+    "title": "Festivos y vacaciones",
+    "empty": "Marca las fechas sin clase para que el horario no salga.",
+    "add": "Añadir festivo",
+    "edit": "Editar festivo",
+    "name": "Nombre",
+    "namePlaceholder": "Navidad",
+    "start": "Empieza",
+    "end": "Termina",
+    "nameRequired": "Escribe un nombre.",
+    "datesRequired": "Elige las dos fechas.",
+    "endBeforeStart": "La fecha de fin no puede ir antes que la de inicio.",
+    "deleteConfirm": "¿Borrar «{{name}}»? El horario vuelve a salir en esas fechas."
+  },
   "subjects": {
     "title": "Asignaturas",
     "add": "Nueva asignatura",
@@ -396,7 +413,7 @@
     },
     "schedule": {
       "title": "Horario y asignaturas",
-      "description": "Crea tus asignaturas y monta tu horario semanal.",
+      "description": "Crea tus asignaturas, monta tu horario semanal y marca los festivos y las vacaciones.",
       "open": "Editar horario"
     },
     "eyeBreak": {
@@ -441,6 +458,7 @@
       "enabled": "Activar avisos",
       "summaryTime": "Resumen diario",
       "overdueRepeat": "Repetir los retrasos",
+      "overdueRepeatHint": "En festivos y vacaciones solo llega el resumen diario.",
       "repeatEvery_one": "Cada hora",
       "repeatEvery_other": "Cada {{count}} horas",
       "repeatNever": "No repetir",
@@ -510,14 +528,18 @@
     },
     "data": {
       "title": "Datos",
-      "description": "Tus datos se guardan en este dispositivo y, si activas la sincronización, en tu proyecto de Firebase. Haz una copia de seguridad de vez en cuando.",
+      "description": "Tus datos se guardan en este dispositivo y, si activas la sincronización, en tu proyecto de Firebase. Las copias diarias se quedan en este dispositivo: exporta una de vez en cuando y ponla en otro sitio.",
       "export": "Exportar copia",
       "import": "Importar copia",
       "exported": "Copia guardada en {{path}}",
       "imported": "Copia importada correctamente.",
       "invalid": "Ese archivo no es una copia válida de Keystone.",
       "error": "No se ha podido completar: {{message}}",
-      "shared": "Copia lista para guardar o enviar."
+      "shared": "Copia lista para guardar o enviar.",
+      "daily": "Copias diarias",
+      "dailyHint": "La app crea una cada jornada que la usas y conserva las {{max}} recientes.",
+      "dailyNone": "Sin copias por ahora.",
+      "restore": "Restaurar"
     }
   },
   "tray": {

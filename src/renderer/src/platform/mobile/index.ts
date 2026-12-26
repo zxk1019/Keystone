@@ -2,13 +2,13 @@ import { App } from '@capacitor/app'
 import { AppLauncher } from '@capacitor/app-launcher'
 import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
-import type { NavigationTarget } from '@shared/api'
+import type { ImportResult, NavigationTarget } from '@shared/api'
 import type { EyeBreakStatus } from '@shared/eyeBreak'
 import { FIREBASE_URLS, emulatorUrls } from '@shared/firebase'
 import type { SpotifyResult } from '@shared/spotify'
 import { studyPlan, type PhaseEvent, type TimerState } from '@shared/studyTimer'
 import type { SyncStatus } from '@shared/sync'
-import { DEVICE_STUDY_MODE, type Settings, type ThemeSetting } from '@shared/types'
+import { DEVICE_STUDY_MODE, type AppData, type Settings, type ThemeSetting } from '@shared/types'
 import {
   LATEST_RELEASE_API,
   UPDATE_CHECK_INTERVAL_MS,
@@ -16,7 +16,14 @@ import {
   parseLatestRelease,
   type UpdateStatus
 } from '@shared/updates'
-import { ItemsRepo, ScheduleRepo, SubjectsRepo, agendaOf } from '@core/data/agendaRepos'
+import {
+  HolidaysRepo,
+  ItemsRepo,
+  ScheduleRepo,
+  SubjectsRepo,
+  agendaOf
+} from '@core/data/agendaRepos'
+import { AutoBackup } from '@core/data/autoBackup'
 import { DataStore } from '@core/data/dataStore'
 import { HabitsRepo, habitsOf } from '@core/data/habitsRepo'
 import { SettingsRepo } from '@core/data/settingsRepo'
@@ -25,7 +32,7 @@ import { StudyTimer } from '@core/studyTimer'
 import { SyncService, parseSavedSession } from '@core/sync/service'
 import type { Platform } from '..'
 import { pickBackup, shareBackup } from './backup'
-import { appFile } from './files'
+import { appBackupFolder, appFile } from './files'
 import { MobileNotifier } from './notifications'
 
 /*
@@ -68,7 +75,9 @@ interface Services {
   subjects: SubjectsRepo
   schedule: ScheduleRepo
   items: ItemsRepo
+  holidays: HolidaysRepo
   habits: HabitsRepo
+  backups: AutoBackup
   studyTimer: StudyTimer
   sync: SyncService
   notifier: MobileNotifier
@@ -137,6 +146,7 @@ async function checkForUpdates(): Promise<UpdateStatus> {
 
 async function start(): Promise<Services> {
   const store = await DataStore.open(appFile('mi-estudio-data.json'))
+  const backups = new AutoBackup(store, appBackupFolder('copias'))
   const settings = new SettingsRepo(store)
   const items = new ItemsRepo(store)
   const translate = (): Translate => createTranslator(settings.get().language)
@@ -206,6 +216,7 @@ async function start(): Promise<Services> {
     // The end of the study block comes as a notification while the app is not in front
     void notifier.studyInBackground(isActive ? null : studyTimer.get())
     if (!isActive) return
+    void backups.run()
     if (Date.now() - lastUpdateCheck > UPDATE_CHECK_INTERVAL_MS) void checkForUpdates()
     studyTimer.catchUp()
     sync.windowFocused()
@@ -221,6 +232,7 @@ async function start(): Promise<Services> {
   void notifier.start()
   sync.start()
   void checkForUpdates()
+  void backups.run()
 
   return {
     store,
@@ -228,7 +240,9 @@ async function start(): Promise<Services> {
     subjects: new SubjectsRepo(store),
     schedule: new ScheduleRepo(store),
     items,
+    holidays: new HolidaysRepo(store),
     habits: new HabitsRepo(store),
+    backups,
     studyTimer,
     sync,
     notifier,
@@ -242,6 +256,18 @@ const services = start()
 /** Runs `run` once the services are ready (the data file is read when the app starts). */
 async function withServices<T>(run: (services: Services) => T | Promise<T>): Promise<T> {
   return run(await services)
+}
+
+/** Replaces all the data with a backup, if the user confirms it. */
+function replaceData(
+  { store, settings, translate, settingsUpdated }: Services,
+  data: AppData
+): ImportResult {
+  if (!window.confirm(translate()('dialog.importConfirm'))) return { status: 'canceled' }
+  store.update(() => data)
+  settingsUpdated(settings.get())
+  dataChanged.emit()
+  return { status: 'imported' }
 }
 
 const NO_EYE_BREAK: EyeBreakStatus = { enabled: false, nextInMs: 0, pause: null, showing: false }
@@ -281,15 +307,16 @@ export const platform: Platform = {
   onSettingsChanged: settingsChanged.listen,
   exportData: () => withServices(({ store, translate }) => shareBackup(store.get(), translate())),
   importData: () =>
-    withServices(async ({ store, settings, translate, settingsUpdated }) => {
+    withServices(async (services) => {
       const data = await pickBackup()
       if (data === null) return { status: 'canceled' }
-      if (data === 'invalid') return { status: 'invalid' }
-      if (!window.confirm(translate()('dialog.importConfirm'))) return { status: 'canceled' }
-      store.update(() => data)
-      settingsUpdated(settings.get())
-      dataChanged.emit()
-      return { status: 'imported' }
+      return data === 'invalid' ? { status: 'invalid' } : replaceData(services, data)
+    }),
+  getBackups: () => withServices(({ backups }) => backups.dates()),
+  restoreBackup: (date) =>
+    withServices(async (services) => {
+      const data = await services.backups.read(date)
+      return data ? replaceData(services, data) : { status: 'invalid' }
     }),
   onDataChanged: (callback) => dataChanged.listen(callback),
 
@@ -301,6 +328,8 @@ export const platform: Platform = {
   saveItem: (item) => withServices(({ items }) => items.save(item)),
   setItemDone: (id, done) => withServices(({ items }) => items.setDone(id, done)),
   deleteItem: (id) => withServices(({ items }) => items.delete(id)),
+  saveHoliday: (holiday) => withServices(({ holidays }) => holidays.save(holiday)),
+  deleteHoliday: (id) => withServices(({ holidays }) => holidays.delete(id)),
 
   getHabits: () => withServices(({ store }) => habitsOf(store)),
   saveHabit: (habit) => withServices(({ habits }) => habits.save(habit)),

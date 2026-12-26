@@ -35,7 +35,7 @@ describe('DataStore', () => {
     await store.saved()
     expect(file.copies).toEqual(['.v1'])
     expect(store.get().sync.pending).toEqual(['subjects/maths'])
-    expect(JSON.parse(file.text ?? '').version).toBe(3)
+    expect(JSON.parse(file.text ?? '').version).toBe(4)
   })
 
   it('converts version 2 files, keeping a copy, and downloads everything again', async () => {
@@ -63,7 +63,17 @@ describe('DataStore', () => {
       pending: [],
       account: { uid: 'user-1', cursor: '' }
     })
-    expect(JSON.parse(file.text ?? '').version).toBe(3)
+    expect(JSON.parse(file.text ?? '').version).toBe(4)
+  })
+
+  it('converts version 3 files, keeping a copy', async () => {
+    const lists = { subjects: [subject], schedule: [], items: [], habits: [], habitMarks: [] }
+    const file = memoryFile(JSON.stringify({ version: 3, settings: {}, ...lists }))
+    const store = await DataStore.open(file)
+    await store.saved()
+    expect(file.copies).toEqual(['.v3'])
+    expect(store.get().subjects).toEqual([subject])
+    expect(store.get().holidays).toEqual([])
   })
 
   it('keeps a copy of a broken file and starts again', async () => {
@@ -72,7 +82,7 @@ describe('DataStore', () => {
     await store.saved()
     expect(file.copies[0]).toMatch(/^\.corrupt-\d+$/)
     expect(store.get().subjects).toEqual([])
-    expect(JSON.parse(file.text ?? '').version).toBe(3)
+    expect(JSON.parse(file.text ?? '').version).toBe(4)
   })
 
   it('records local changes, tells the listeners and saves them in order', async () => {

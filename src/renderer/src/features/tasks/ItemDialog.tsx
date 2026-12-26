@@ -1,8 +1,8 @@
 import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Trash2 } from 'lucide-react'
+import { ExternalLink, Trash2 } from 'lucide-react'
 import { timeToMinutes } from '@shared/schedule'
-import { MAX_TITLE_LENGTH, MAX_TOPICS_LENGTH } from '@shared/validation'
+import { MAX_NOTES_LENGTH, MAX_TITLE_LENGTH, MAX_TOPICS_LENGTH } from '@shared/validation'
 import {
   AGENDA_ITEM_TYPES,
   PRIORITIES,
@@ -17,6 +17,7 @@ import Dialog from '../../components/Dialog'
 import Field from '../../components/Field'
 import { inputClass, segmentClass, segmentedClass } from '../../components/styles'
 import { PRIORITY_DOTS, TYPE_ICONS } from '../../lib/itemStyles'
+import { linksIn } from '../../lib/links'
 import { useAgendaStore } from '../../store/agendaStore'
 import { useItemDialogStore } from '../../store/itemDialogStore'
 
@@ -45,11 +46,13 @@ function ItemForm({ initial }: { initial: Draft<AgendaItem> }): JSX.Element {
   const [endTime, setEndTime] = useState(initial.endTime ?? '')
   const [priority, setPriority] = useState<Priority>(initial.priority)
   const [topics, setTopics] = useState(initial.topics ?? '')
+  const [notes, setNotes] = useState(initial.notes ?? '')
   const [done, setDone] = useState(initial.done)
   const [error, setError] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const isEvent = type === 'event'
+  const links = linksIn(notes)
 
   const handleSave = async (): Promise<void> => {
     if (!title.trim()) {
@@ -76,7 +79,8 @@ function ItemForm({ initial }: { initial: Draft<AgendaItem> }): JSX.Element {
       ...(subjectId ? { subjectId } : {}),
       ...(time ? { time } : {}),
       ...(isEvent && time && endTime ? { endTime } : {}),
-      ...(type === 'exam' && topics.trim() ? { topics: topics.trim() } : {})
+      ...(type === 'exam' && topics.trim() ? { topics: topics.trim() } : {}),
+      ...(notes.trim() ? { notes: notes.trim() } : {})
     })
     close()
   }
@@ -259,6 +263,35 @@ function ItemForm({ initial }: { initial: Draft<AgendaItem> }): JSX.Element {
                 className={`${inputClass} resize-y`}
               />
             </Field>
+          )}
+
+          <Field label={t('item.notes')}>
+            <textarea
+              value={notes}
+              rows={3}
+              maxLength={MAX_NOTES_LENGTH}
+              placeholder={t('item.notesPlaceholder')}
+              onChange={(event) => setNotes(event.target.value)}
+              className={`${inputClass} resize-y`}
+            />
+          </Field>
+          {/* A text box cannot have links to click, so they go below it */}
+          {links.length > 0 && (
+            <ul className="-mt-2 flex flex-col gap-1 text-sm">
+              {links.map((link) => (
+                <li key={link}>
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1.5 text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    <ExternalLink className="size-3.5 shrink-0" />
+                    <span className="truncate">{link}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           )}
 
           {isEditing && (

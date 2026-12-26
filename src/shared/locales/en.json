@@ -51,6 +51,8 @@
     "priority": "Priority",
     "topics": "Topics covered (optional)",
     "topicsPlaceholder": "Units 3 and 4, review exercises",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "Instructions, links, things to bring...",
     "done": "Done",
     "errorTitle": "Enter a title.",
     "errorDate": "Choose a date.",
@@ -95,6 +97,7 @@
     "next": "Next",
     "weekend": "No classes today. Enjoy the weekend!",
     "noClasses": "You have no classes today.",
+    "holiday": "No classes today: {{name}}.",
     "noSchedule": "You haven't added your timetable yet.",
     "pending": "To do",
     "nothingPending": "Nothing due today or tomorrow.",
@@ -331,6 +334,20 @@
       "event": "Event"
     }
   },
+  "holidays": {
+    "title": "Holidays and vacations",
+    "empty": "Mark the days without classes to hide the timetable.",
+    "add": "Add holiday",
+    "edit": "Edit holiday",
+    "name": "Name",
+    "namePlaceholder": "Christmas",
+    "start": "Starts",
+    "end": "Ends",
+    "nameRequired": "Enter a name.",
+    "datesRequired": "Choose both dates.",
+    "endBeforeStart": "The end date cannot be before the start date.",
+    "deleteConfirm": "Delete “{{name}}”? The timetable will show again on those days."
+  },
   "subjects": {
     "title": "Subjects",
     "add": "New subject",
@@ -396,7 +413,7 @@
     },
     "schedule": {
       "title": "Timetable and subjects",
-      "description": "Create your subjects and set up your weekly timetable.",
+      "description": "Create your subjects, set up your weekly timetable and mark holidays and vacations.",
       "open": "Edit timetable"
     },
     "eyeBreak": {
@@ -441,6 +458,7 @@
       "enabled": "Turn on notifications",
       "summaryTime": "Daily summary",
       "overdueRepeat": "Repeat overdue reminders",
+      "overdueRepeatHint": "On holidays and vacations only the daily summary arrives.",
       "repeatEvery_one": "Every hour",
       "repeatEvery_other": "Every {{count}} hours",
       "repeatNever": "Don't repeat",
@@ -510,14 +528,18 @@
     },
     "data": {
       "title": "Data",
-      "description": "Your data is stored on this device and, if you turn on sync, in your Firebase project. Make a backup from time to time.",
+      "description": "Your data is stored on this device and, if you turn on sync, in your Firebase project. The daily backups stay on this device: export one from time to time and keep it somewhere else.",
       "export": "Export backup",
       "import": "Import backup",
       "exported": "Backup saved to {{path}}",
       "imported": "Backup imported successfully.",
       "invalid": "That file is not a valid Keystone backup.",
       "error": "Could not complete: {{message}}",
-      "shared": "Backup ready to save or send."
+      "shared": "Backup ready to save or send.",
+      "daily": "Daily backups",
+      "dailyHint": "The app makes one each day you use it and keeps the latest {{max}}.",
+      "dailyNone": "No backups yet.",
+      "restore": "Restore"
     }
   },
   "tray": {

@@ -48,6 +48,7 @@ Las traducciones están en `shared/` y no en `renderer/` porque el proceso main 
 - Accede a los datos a través de una capa de repositorio (`TasksRepo`, `ScheduleRepo`...).
 - **Sincronización opcional** entre el PC y el móvil con una cuenta en el propio proyecto de Firebase del usuario (ver sección 9).
 - Pon una opción de **exportar e importar** una copia de seguridad en JSON.
+- **Copias diarias automáticas**: una por cada día que se usa la app, en la carpeta `copias` junto a los datos (en el móvil, en la carpeta privada de la app, así que se pierden al desinstalarla). Se guardan las 14 últimas y se restauran desde Ajustes. Si no hay datos, no se hace copia.
 
 **Comportamiento como app de escritorio:**
 - Una sola instancia (`requestSingleInstanceLock`).
@@ -92,6 +93,9 @@ Las traducciones están en `shared/` y no en `renderer/` porque el proceso main 
   - `examen`, con un campo opcional "temas que entran"
   - `trabajo`, para trabajos y proyectos
   - `evento`, para eventos personales, con hora de inicio y de fin
+
+  Todos pueden llevar **notas** (texto libre: el enunciado, enlaces...).
+- **Festivo o vacaciones**: id, nombre, primer día y último día (los dos incluidos). Esos días no hay clase.
 - **Hábito**: id, nombre, color, días de la semana que toca (1-7, al menos uno) y el día en que se creó.
 - **Marca de un hábito**: hábito, fecha y estado (`cumplido` o `no cumplido`). El id es `<hábitoId>/<fecha>`, así un mismo día siempre es el mismo registro. Los días sin marcar no tienen entrada.
 - **Ajustes**: tema, idioma, configuración de avisos, tiempos del modo Personalizado, modo del temporizador (de cada dispositivo), 20-20-20, Spotify y el proyecto de Firebase para sincronizar.
@@ -102,7 +106,7 @@ Las traducciones están en `shared/` y no en `renderer/` porque el proceso main 
 ## 4. Pantallas
 
 ### 4.1 Hoy (pantalla inicial)
-- **Clases de hoy**, en orden, marcando la que está en curso y la siguiente. Los fines de semana, un mensaje de que no hay clase.
+- **Clases de hoy**, en orden, marcando la que está en curso y la siguiente. Los fines de semana y los festivos, un mensaje de que no hay clase.
 - **Pendientes urgentes**: lo que vence hoy o mañana y lo que **va con retraso** (deberes y trabajos con la fecha pasada y sin marcar; los exámenes y eventos pasados simplemente quedan atrás), ordenado por fecha y prioridad. Se pueden marcar como hechos desde aquí.
 - **Próximos exámenes**, con una cuenta atrás ("faltan 5 días").
 
@@ -111,12 +115,13 @@ Las traducciones están en `shared/` y no en `renderer/` porque el proceso main 
 - Un botón cambia a la **vista mensual**, que marca con un punto de color los días con exámenes o entregas.
 - Para moverse: semana o mes anterior, siguiente y "Hoy".
 - Al hacer clic en un día o en un hueco se puede crear un elemento con esa fecha.
-- Hay un modo **"Editar horario"** para crear asignaturas (nombre y color) y montar el horario semanal fijo.
+- Hay un modo **"Editar horario"** para crear asignaturas (nombre y color), montar el horario semanal fijo y poner los festivos y las vacaciones.
+- En los **festivos** no salen las clases: se ve el nombre del festivo bajo la fecha, también en la vista mensual.
 
 ### 4.3 Tareas
 - Una lista de todos los elementos con **filtros** por estado (pendientes, hechas o con retraso), tipo y asignatura.
 - Se ordena por fecha y prioridad.
-- Formulario para crear y editar: tipo, título, asignatura, fecha y hora, prioridad y, en los exámenes, temas.
+- Formulario para crear y editar: tipo, título, asignatura, fecha y hora, prioridad, notas y, en los exámenes, temas. Los enlaces de las notas se pueden abrir.
 - Marcar como hecho con un clic. Borrar pidiendo confirmación.
 
 ### 4.4 Hábitos
@@ -145,7 +150,7 @@ Las traducciones están en `shared/` y no en `renderer/` porque el proceso main 
 - Spotify: conectar o desconectar y playlist por defecto.
 - Arrancar con Windows.
 - Sincronización: proyecto de Firebase, iniciar sesión o crear la cuenta, estado y «Sincronizar ahora» (ver sección 9).
-- Exportar e importar datos.
+- Exportar e importar datos, y restaurar una de las copias diarias.
 - Actualizaciones: la versión instalada y «Buscar actualizaciones» (ver sección 10).
 
 ---
@@ -155,7 +160,7 @@ Las traducciones están en `shared/` y no en `renderer/` porque el proceso main 
 Un **planificador en el proceso main** revisa cada minuto qué avisos tocan. Funciona aunque la ventana esté cerrada, siempre que la app esté en la bandeja.
 
 - **Resumen diario** a una hora configurable (por defecto **17:00**) con lo que tengo pendiente para hoy y mañana y lo que va con retraso.
-- **Tareas con retraso** (deberes y trabajos): si pasa la fecha y no está marcada como hecha, **avisa y repite cada 2 horas** (configurable) **hasta que la marque como hecha**.
+- **Tareas con retraso** (deberes y trabajos): si pasa la fecha y no está marcada como hecha, **avisa y repite cada 2 horas** (configurable) **hasta que la marque como hecha**. En festivos y vacaciones no se repite: solo sale en el resumen diario.
 - **Exámenes**: avisos **7, 3 y 1 días antes** (configurable) para empezar a estudiar con tiempo.
 - **Silencio al estudiar**: durante el tiempo de estudio no sale ningún aviso de tareas. Se guardan y se muestran juntos en el siguiente descanso o al terminar la sesión.
 - **Horas de silencio** configurables (por defecto de 22:00 a 8:00), en las que no se repite nada.
@@ -235,6 +240,8 @@ Cada 20 minutos de uso del ordenador hay que mirar algo a unos 6 metros durante 
 - **Cambios en lo que se sincroniza:** si se añade un campo sincronizado a un registro, los dispositivos con la versión vieja lo pierden al editar ese registro. Si se añade un tipo de registro nuevo, la versión vieja lo ignora (y al actualizarse tiene que volver a bajarlo todo). Las reglas de `firebase/firestore.rules` dicen qué colecciones se aceptan: si se añade otra, quien ya tenga su proyecto de Firebase tiene que pegar las reglas nuevas.
 - **Datos versión 2:** el archivo de la versión 1 se convierte solo al abrir la app, y antes se guarda una copia en `mi-estudio-data.v1.json`.
 - **Datos versión 3 (hábitos):** el archivo de la versión 2 se convierte solo y se guarda una copia en `mi-estudio-data.v2.json`. Al convertirlo, la siguiente sincronización vuelve a bajar todo, para recoger los hábitos que el otro dispositivo creó mientras este tenía la versión vieja (la versión vieja ignora los hábitos que le llegan).
+- **Datos versión 4 (festivos y notas):** igual que el paso anterior, con la copia en `mi-estudio-data.v3.json`. Además, las tareas que no tienen cambios por subir olvidan cuándo cambiaron, para que la copia de la nube (que puede traer notas) cuente como nueva.
+- **Festivos:** cada uno es un registro `settings/holiday-<id>`, y no una colección nueva, para que valgan las reglas de Firestore que cada usuario ya tiene pegadas.
 
 ---
 

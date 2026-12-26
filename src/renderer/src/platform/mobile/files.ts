@@ -1,4 +1,5 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
+import type { BackupFolder } from '@core/data/autoBackup'
 import type { TextFile } from '@core/data/textFile'
 
 /** A file in the app's private folder on the phone (see core/data/textFile.ts). */
@@ -42,5 +43,24 @@ export function appFile(name: string): TextFile {
         toDirectory: directory
       })
     }
+  }
+}
+
+/** A folder for the daily backups, also private: see core/data/autoBackup.ts. */
+export function appBackupFolder(path: string): BackupFolder {
+  const directory = Directory.Data
+  return {
+    names: async () => {
+      try {
+        const { files } = await Filesystem.readdir({ path, directory })
+        return files.map((file) => file.name)
+      } catch {
+        // The first time it does not exist yet
+        await Filesystem.mkdir({ path, directory, recursive: true })
+        return []
+      }
+    },
+    file: (name) => appFile(`${path}/${name}`),
+    remove: (name) => Filesystem.deleteFile({ path: `${path}/${name}`, directory })
   }
 }

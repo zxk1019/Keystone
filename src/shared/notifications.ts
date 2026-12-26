@@ -1,4 +1,5 @@
 import { daysUntil, toDateKey } from './dates'
+import { holidayOn } from './holidays'
 import { compareItems, dueGroup, isOverdue } from './items'
 import { timeToMinutes } from './schedule'
 import type { AgendaData, AgendaItem, NotificationSettings } from './types'
@@ -44,7 +45,8 @@ export function overdueKey(item: AgendaItem): string {
  * - Summary: once a day from `summaryTime` on (also later that day if the computer was off).
  * - Exams: on each of the chosen days before the exam, at the same time as the summary.
  * - Overdue homework and projects: as soon as they are late, then every `overdueRepeatHours`
- *   until they are done. Several late items go in a single notification.
+ *   until they are done. Several late items go in a single notification. On holidays only the
+ *   summary speaks of them.
  * - Nothing during quiet hours or while studying. Nothing is recorded either, so whatever
  *   was due goes out at the first check after the study block (at the break).
  */
@@ -95,7 +97,7 @@ export function planNotifications(
     if (!last) return true
     return repeatMs > 0 && now.getTime() - new Date(last).getTime() >= repeatMs
   })
-  if (needReminder.length > 0) {
+  if (needReminder.length > 0 && (summarySent || !holidayOn(agenda.holidays, todayKey))) {
     // The summary already lists late work, so it counts as this round's reminder
     if (!summarySent) plan.notifications.push({ kind: 'overdue', items: needReminder })
     plan.sentKeys.push(...needReminder.map(overdueKey))

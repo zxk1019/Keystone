@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS } from './types'
 import {
   parseAgendaItem,
   parseAppData,
+  parseHoliday,
   parseHabit,
   parseHabitMark,
   parseScheduleSlot,
@@ -151,13 +152,13 @@ describe('parseAgendaItem', () => {
 describe('parseAppData', () => {
   it('rejects files that are not data of the app', () => {
     expect(parseAppData({ foo: 1 })).toBeNull()
-    expect(parseAppData({ version: 4, subjects: [], schedule: [], items: [] })).toBeNull()
+    expect(parseAppData({ version: 5, subjects: [], schedule: [], items: [] })).toBeNull()
     expect(parseAppData({ version: 2, subjects: [], schedule: {}, items: [] })).toBeNull()
   })
 
   it('reads version 1 files (from before sync) as the current version', () => {
     const data = parseAppData({ version: 1, subjects: [], schedule: [], items: [] })
-    expect(data?.version).toBe(3)
+    expect(data?.version).toBe(4)
     expect(data?.sync).toEqual({ changes: {}, pending: [] })
   })
 
@@ -302,5 +303,33 @@ describe('study mode', () => {
       items: []
     })
     expect(wrong?.settings.studyMode).toBeNull()
+  })
+})
+
+describe('notes and holidays', () => {
+  const christmas = { id: 'x', name: 'Navidad', start: '2026-12-22', end: '2027-01-07' }
+
+  it('keeps the notes of any task, and drops empty ones', () => {
+    const task = { id: 'i', type: 'project', title: 'Web', date: '2026-10-22' }
+    const read = (notes: unknown): unknown => parseAgendaItem({ ...task, notes }, new Set())?.notes
+    expect(read('  Ver https://example.com \n')).toBe('Ver https://example.com')
+    expect(read('   ')).toBeUndefined()
+    expect(read('a'.repeat(2001))).toBeUndefined()
+  })
+
+  it('needs a name and an end that is not before the start', () => {
+    expect(parseHoliday(christmas)).toEqual(christmas)
+    expect(parseHoliday({ ...christmas, end: christmas.start })).not.toBeNull()
+    expect(parseHoliday({ ...christmas, end: '2026-12-21' })).toBeNull()
+    expect(parseHoliday({ ...christmas, name: ' ' })).toBeNull()
+    expect(parseHoliday({ ...christmas, start: '22/12/2026' })).toBeNull()
+  })
+
+  it('reads files from before the holidays, and sorts the ones it finds', () => {
+    const lists = { subjects: [], schedule: [], items: [] }
+    expect(parseAppData({ version: 3, ...lists })?.holidays).toEqual([])
+    const bridge = { id: 'p', name: 'Puente', start: '2026-12-07', end: '2026-12-08' }
+    const data = parseAppData({ version: 4, ...lists, holidays: [christmas, { id: 'y' }, bridge] })
+    expect(data?.holidays).toEqual([bridge, christmas])
   })
 })

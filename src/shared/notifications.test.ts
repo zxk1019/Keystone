@@ -24,7 +24,12 @@ const item = (
   extra: Partial<AgendaItem> = {}
 ): AgendaItem => ({ id, type, title: id, date, priority: 'medium', done: false, ...extra })
 
-const agendaWith = (...items: AgendaItem[]): AgendaData => ({ subjects: [], schedule: [], items })
+const agendaWith = (...items: AgendaItem[]): AgendaData => ({
+  subjects: [],
+  schedule: [],
+  items,
+  holidays: []
+})
 
 const kinds = (plan: ReturnType<typeof planNotifications>): string[] =>
   plan.notifications.map((n) => n.kind)
@@ -168,6 +173,43 @@ describe('planNotifications', () => {
     const moved = { ...late, date: '2026-10-19' }
     expect(kinds(planNotifications(at('09:30'), agendaWith(moved), settings, log))).toEqual([
       'overdue'
+    ])
+  })
+})
+
+describe('holidays', () => {
+  const late = item('late', 'homework', '2026-10-20')
+  const agenda = {
+    ...agendaWith(late, item('exam', 'exam', '2026-10-24')),
+    holidays: [{ id: 'h', name: 'Puente', start: '2026-10-21', end: '2026-10-22' }]
+  }
+
+  it('sends the summary and the exams, but no separate reminders of late work', () => {
+    expect(kinds(planNotifications(at('09:00'), agenda, settings, {}))).toEqual([])
+    expect(kinds(planNotifications(at('17:00'), agenda, settings, {}))).toEqual(['summary', 'exam'])
+    const afterSummary: SentLog = {
+      'summary:2026-10-21': at('17:00').toISOString(),
+      'exam:exam:2026-10-24:3': at('17:00').toISOString(),
+      [overdueKey(late)]: at('17:00').toISOString()
+    }
+    expect(kinds(planNotifications(at('19:30'), agenda, settings, afterSummary))).toEqual([])
+  })
+
+  it('goes back to the reminders of late work the day after', () => {
+    expect(kinds(planNotifications(at('09:00', 23), agenda, settings, {}))).toEqual(['overdue'])
+    // The phone plans the coming days in advance
+    const plan = planAhead(at('09:00'), agenda, settings, {}, { days: 2.1 })
+    const moments = plan.reminders.map(({ at: time, notification }) => [
+      time.getDate(),
+      time.getHours(),
+      notification.kind
+    ])
+    expect(moments).toEqual([
+      [21, 17, 'summary'],
+      [21, 17, 'exam'],
+      [22, 17, 'summary'],
+      [23, 8, 'overdue'],
+      [23, 10, 'overdue']
     ])
   })
 })

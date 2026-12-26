@@ -2,12 +2,14 @@ import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Plus } from 'lucide-react'
 import { minutesToTime, timeToMinutes } from '@shared/schedule'
-import type { Draft, ScheduleSlot, Subject } from '@shared/types'
+import type { Draft, Holiday, ScheduleSlot, Subject } from '@shared/types'
 import Button from '../../components/Button'
 import PageHeader from '../../components/PageHeader'
 import { nextFreeStart, visibleHours, visibleWeekdays } from '../../lib/scheduleLayout'
 import { useAgendaStore } from '../../store/agendaStore'
 import { useNavigationStore } from '../../store/navigationStore'
+import HolidayDialog from './HolidayDialog'
+import HolidaysPanel from './HolidaysPanel'
 import SlotDialog from './SlotDialog'
 import SubjectDialog from './SubjectDialog'
 import SubjectsPanel from './SubjectsPanel'
@@ -28,9 +30,10 @@ export default function ScheduleEditor(): JSX.Element | null {
   const [slotDraft, setSlotDraft] = useState<Draft<ScheduleSlot> | null>(null)
   // { subject: undefined } means "create a new subject"
   const [subjectDraft, setSubjectDraft] = useState<{ subject?: Subject } | null>(null)
+  const [holidayDraft, setHolidayDraft] = useState<{ holiday?: Holiday } | null>(null)
 
   if (!agenda) return null
-  const { subjects, schedule } = agenda
+  const { subjects, schedule, holidays } = agenda
 
   return (
     <div className="flex h-full flex-col gap-4 px-4 py-5 md:px-8 md:py-8">
@@ -62,12 +65,19 @@ export default function ScheduleEditor(): JSX.Element | null {
             onSlotClick={(slot) => setSlotDraft(slot)}
           />
         </div>
-        <SubjectsPanel
-          subjects={subjects}
-          schedule={schedule}
-          onAdd={() => setSubjectDraft({})}
-          onEdit={(subject) => setSubjectDraft({ subject })}
-        />
+        <div className="flex shrink-0 flex-col gap-4 lg:w-60 lg:overflow-y-auto">
+          <SubjectsPanel
+            subjects={subjects}
+            schedule={schedule}
+            onAdd={() => setSubjectDraft({})}
+            onEdit={(subject) => setSubjectDraft({ subject })}
+          />
+          <HolidaysPanel
+            holidays={holidays}
+            onAdd={() => setHolidayDraft({})}
+            onEdit={(holiday) => setHolidayDraft({ holiday })}
+          />
+        </div>
       </div>
 
       {slotDraft && (
@@ -90,6 +100,13 @@ export default function ScheduleEditor(): JSX.Element | null {
               .length
           }
           onClose={() => setSubjectDraft(null)}
+        />
+      )}
+      {holidayDraft && (
+        <HolidayDialog
+          key={holidayDraft.holiday?.id ?? 'new'}
+          holiday={holidayDraft.holiday}
+          onClose={() => setHolidayDraft(null)}
         />
       )}
     </div>

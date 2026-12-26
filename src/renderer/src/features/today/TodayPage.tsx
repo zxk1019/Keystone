@@ -1,10 +1,11 @@
 import { useMemo, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarClock, FileText, ListChecks, Pencil, Plus } from 'lucide-react'
-import { daysUntil } from '@shared/dates'
+import { daysUntil, toDateKey } from '@shared/dates'
+import { holidayOn } from '@shared/holidays'
 import { dueGroup, upcomingExams, urgentItems } from '@shared/items'
 import { currentAndNextSlot, sortSlots, timeToMinutes } from '@shared/schedule'
-import type { AgendaItem, ScheduleSlot, Subject } from '@shared/types'
+import type { AgendaItem, Holiday, ScheduleSlot, Subject } from '@shared/types'
 import Button from '../../components/Button'
 import Card from '../../components/Card'
 import PageHeader from '../../components/PageHeader'
@@ -45,7 +46,12 @@ export default function TodayPage(): JSX.Element | null {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
-          <ClassesCard schedule={agenda.schedule} subjects={subjectById} now={now} />
+          <ClassesCard
+            schedule={agenda.schedule}
+            holiday={holidayOn(agenda.holidays, toDateKey(now))}
+            subjects={subjectById}
+            now={now}
+          />
           <ExamsCard items={agenda.items} subjects={subjectById} now={now} />
         </div>
         <PendingCard items={agenda.items} subjects={subjectById} now={now} />
@@ -61,9 +67,10 @@ interface CardProps {
 
 function ClassesCard({
   schedule,
+  holiday,
   subjects,
   now
-}: CardProps & { schedule: ScheduleSlot[] }): JSX.Element {
+}: CardProps & { schedule: ScheduleSlot[]; holiday?: Holiday }): JSX.Element {
   const { t } = useTranslation()
   const openScheduleEditor = useNavigationStore((state) => state.openScheduleEditor)
   const weekday = isoWeekday(now)
@@ -81,6 +88,12 @@ function ClassesCard({
           {t('agenda.editSchedule')}
         </Button>
       </div>
+    )
+  } else if (holiday) {
+    empty = (
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        {t('today.holiday', { name: holiday.name })}
+      </p>
     )
   } else if (todaySlots.length === 0) {
     empty = (

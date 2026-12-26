@@ -7,13 +7,34 @@ Android APK on its [GitHub Release](https://github.com/zxk1019/Keystone/releases
 
 ## [Unreleased]
 
+**On Android, do not install this version straight away.** It does not install over 1.6.2 or
+older, and uninstalling the app deletes its data on the phone. To keep your data:
+
+1. In the old app, turn on sync and wait for it to finish, or use Settings → Export backup and
+   save the file outside the app (Drive, email, Files...).
+2. Uninstall Keystone and install the new APK.
+3. Sign in to sync again, or import the backup.
+
+The PC app updates itself as always.
+
+### Added
+
+- Holidays and vacations, in Agenda → Edit timetable. On those days Today and the Agenda hide
+  the classes and show the name of the holiday, and overdue work is only mentioned in the daily
+  summary instead of every few hours. They sync without changing the Firestore rules.
+- Notes on homework, exams, projects and events, for the instructions or links. The links can
+  be opened from the task.
+- Daily backups: the app saves a copy of the data each day it is used and keeps the latest 14.
+  Go back to one of them in Settings → Data. They stay on the device, so uninstalling the
+  Android app deletes them.
+
 ### Changed
 
+- The data file moves to version 4. Older files are converted when the app opens, keeping a
+  copy. Versions up to 1.6.2 cannot open the new data or its backups, so update all your
+  devices.
 - Electron 45 and newer versions of the other libraries.
-- The Android app is signed with a new key, because the old one was lost. Android does not
-  install it over the app you have: uninstall Keystone from the phone first and then install
-  the new APK. To keep your data, turn on sync before uninstalling, or use Settings → Export
-  backup and import it in the new app.
+- The Android app is signed with a new key, because the old one was lost.
 
 ## [1.6.2] - 2026-11-03
 

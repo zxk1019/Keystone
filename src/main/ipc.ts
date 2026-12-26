@@ -1,18 +1,20 @@
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
-import { EYE_BREAK_COMMANDS, IPC, type EyeBreakCommand } from '@shared/api'
+import { EYE_BREAK_COMMANDS, IPC, type EyeBreakCommand, type ImportResult } from '@shared/api'
 import { parseSpotifyCommand } from '@shared/spotify'
 import type { Settings } from '@shared/types'
 import {
   agendaOf,
+  type HolidaysRepo,
   type ItemsRepo,
   type ScheduleRepo,
   type SubjectsRepo
 } from '@core/data/agendaRepos'
 import { habitsOf, type HabitsRepo } from '@core/data/habitsRepo'
-import { exportBackup, importBackup } from './data/backup'
+import { exportBackup, importBackup, restoreBackup } from './data/backup'
 import type { EyeBreakService } from './eyeBreak'
 import type { SpotifyService } from './spotify/service'
 import type { SyncService } from '@core/sync/service'
+import type { AutoBackup } from '@core/data/autoBackup'
 import type { DataStore } from '@core/data/dataStore'
 import type { SettingsRepo } from '@core/data/settingsRepo'
 import { createTranslator } from '@core/i18n'
@@ -27,7 +29,9 @@ interface IpcDeps {
   subjects: SubjectsRepo
   schedule: ScheduleRepo
   items: ItemsRepo
+  holidays: HolidaysRepo
   habits: HabitsRepo
+  backups: AutoBackup
   notifier: Notifier
   studyTimer: StudyTimer
   eyeBreak: EyeBreakService
@@ -61,7 +65,9 @@ export function registerIpc({
   subjects,
   schedule,
   items,
+  holidays,
   habits,
+  backups,
   notifier,
   studyTimer,
   eyeBreak,
@@ -83,14 +89,23 @@ export function registerIpc({
 
   ipcMain.handle(IPC.exportData, (event) => exportBackup(senderWindow(event), store, translator()))
 
-  ipcMain.handle(IPC.importData, async (event) => {
-    const result = await importBackup(senderWindow(event), store, translator())
+  /** A backup replaces everything, so the screens and the services have to catch up. */
+  const announceImport = (result: ImportResult): ImportResult => {
     if (result.status === 'imported') {
       onSettingsChanged(settings.get())
       broadcast(IPC.dataChanged)
     }
     return result
-  })
+  }
+  ipcMain.handle(IPC.importData, async (event) =>
+    announceImport(await importBackup(senderWindow(event), store, translator()))
+  )
+  ipcMain.handle(IPC.getBackups, () => backups.dates())
+  ipcMain.handle(IPC.restoreBackup, async (event, date: unknown) =>
+    announceImport(
+      await restoreBackup(senderWindow(event), store, await backups.read(date), translator())
+    )
+  )
 
   ipcMain.handle(IPC.getAgenda, () => agendaOf(store))
   ipcMain.handle(IPC.saveSubject, (_event, draft: unknown) => subjects.save(draft))
@@ -100,6 +115,8 @@ export function registerIpc({
   ipcMain.handle(IPC.saveItem, (_event, draft: unknown) => items.save(draft))
   ipcMain.handle(IPC.setItemDone, (_event, id: unknown, done: unknown) => items.setDone(id, done))
   ipcMain.handle(IPC.deleteItem, (_event, id: unknown) => items.delete(id))
+  ipcMain.handle(IPC.saveHoliday, (_event, draft: unknown) => holidays.save(draft))
+  ipcMain.handle(IPC.deleteHoliday, (_event, id: unknown) => holidays.delete(id))
 
   ipcMain.handle(IPC.getHabits, () => habitsOf(store))
   ipcMain.handle(IPC.saveHabit, (_event, draft: unknown) => habits.save(draft))

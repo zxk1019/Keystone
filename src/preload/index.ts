@@ -21,6 +21,8 @@ const api: DesktopApi = {
   onSettingsChanged: (callback) => listen<Settings>(IPC.settingsChanged, callback),
   exportData: () => ipcRenderer.invoke(IPC.exportData),
   importData: () => ipcRenderer.invoke(IPC.importData),
+  getBackups: () => ipcRenderer.invoke(IPC.getBackups),
+  restoreBackup: (date) => ipcRenderer.invoke(IPC.restoreBackup, date),
   onDataChanged: (callback) => listen(IPC.dataChanged, () => callback()),
 
   getAgenda: () => ipcRenderer.invoke(IPC.getAgenda),
@@ -31,6 +33,8 @@ const api: DesktopApi = {
   saveItem: (item) => ipcRenderer.invoke(IPC.saveItem, item),
   setItemDone: (id, done) => ipcRenderer.invoke(IPC.setItemDone, id, done),
   deleteItem: (id) => ipcRenderer.invoke(IPC.deleteItem, id),
+  saveHoliday: (holiday) => ipcRenderer.invoke(IPC.saveHoliday, holiday),
+  deleteHoliday: (id) => ipcRenderer.invoke(IPC.deleteHoliday, id),
   getHabits: () => ipcRenderer.invoke(IPC.getHabits),
   saveHabit: (habit) => ipcRenderer.invoke(IPC.saveHabit, habit),
   deleteHabit: (id) => ipcRenderer.invoke(IPC.deleteHabit, id),

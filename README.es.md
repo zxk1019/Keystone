@@ -22,9 +22,9 @@ temporizador de estudio. Para Windows y Android.**
 
 - **Hoy**: las clases del día con la actual destacada, lo que hay que entregar hoy y mañana,
   los deberes con retraso y los próximos exámenes.
-- **Agenda**: horario semanal con las asignaturas por colores y una vista del mes con todos
-  los deberes, exámenes, trabajos y eventos.
-- **Tareas**: deberes, exámenes, trabajos y eventos con prioridad, temas y filtros.
+- **Agenda**: horario semanal con las asignaturas por colores, festivos y vacaciones, y una
+  vista del mes con todos los deberes, exámenes, trabajos y eventos.
+- **Tareas**: deberes, exámenes, trabajos y eventos con prioridad, temas, notas y filtros.
 - **Avisos**: un resumen diario, los exámenes unos días antes, lo que va con retraso y horas de
   silencio. Marca una tarea como hecha desde el propio aviso. En el móvil llegan también con la
   app cerrada.
@@ -108,7 +108,9 @@ avisos cuando Keystone lo pida, para que lleguen a su hora.
   plano y la instala la próxima vez que arranca. Un aviso arriba te deja reiniciar en ese
   momento. También puedes buscarla en **Ajustes → Actualizaciones**.
 - **Móvil**: al abrir Keystone mira si hay una versión nueva y te ofrece descargar el APK.
-  Instálalo encima del que tienes: los datos se quedan.
+  Instálalo encima del que tienes: los datos se quedan. La excepción es pasar de la 1.6.2 o
+  anterior a una más nueva: sigue antes los pasos del [CHANGELOG](CHANGELOG.md) o perderás los
+  datos del móvil.
 
 ## Sincronizar el PC y el móvil
 
@@ -131,7 +133,7 @@ y copiar las reglas, está en **Ajustes → Sincronización**. En resumen:
 6. En Keystone, elige **Crear cuenta**. En el otro dispositivo, pon el mismo ID y la misma clave e
    inicia sesión con la misma cuenta.
 
-Se sincronizan las asignaturas, el horario, las tareas, los hábitos y los ajustes compartidos.
+Se sincronizan las asignaturas, el horario, los festivos, las tareas, los hábitos y los ajustes compartidos.
 Si lo mismo cambia en los dos dispositivos, gana el último cambio.
 
 ## Spotify (opcional)

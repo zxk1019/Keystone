@@ -18,6 +18,7 @@ import type {
   HabitDraft,
   HabitMarkStatus,
   HabitsData,
+  Holiday,
   ScheduleSlot,
   Settings,
   Subject
@@ -30,6 +31,8 @@ export const IPC = {
   settingsChanged: 'settings:changed',
   exportData: 'data:export',
   importData: 'data:import',
+  getBackups: 'backups:list',
+  restoreBackup: 'backups:restore',
   dataChanged: 'data:changed',
   getAgenda: 'agenda:get',
   saveSubject: 'subjects:save',
@@ -39,6 +42,8 @@ export const IPC = {
   saveItem: 'items:save',
   setItemDone: 'items:set-done',
   deleteItem: 'items:delete',
+  saveHoliday: 'holidays:save',
+  deleteHoliday: 'holidays:delete',
   getHabits: 'habits:get',
   saveHabit: 'habits:save',
   deleteHabit: 'habits:delete',
@@ -121,6 +126,10 @@ export interface DesktopApi {
   onSettingsChanged(callback: (settings: Settings) => void): () => void
   exportData(): Promise<ExportResult>
   importData(): Promise<ImportResult>
+  /** The days with an automatic backup on this device ("YYYY-MM-DD"), the latest first. */
+  getBackups(): Promise<string[]>
+  /** Replaces all the data with that day's backup, after asking. */
+  restoreBackup(date: string): Promise<ImportResult>
   /** Fires when the whole data set is replaced, e.g. after importing a backup. */
   onDataChanged(callback: () => void): () => void
 
@@ -133,6 +142,8 @@ export interface DesktopApi {
   saveItem(item: Draft<AgendaItem>): Promise<AgendaData>
   setItemDone(id: string, done: boolean): Promise<AgendaData>
   deleteItem(id: string): Promise<AgendaData>
+  saveHoliday(holiday: Draft<Holiday>): Promise<AgendaData>
+  deleteHoliday(id: string): Promise<AgendaData>
 
   getHabits(): Promise<HabitsData>
   saveHabit(habit: HabitDraft): Promise<HabitsData>

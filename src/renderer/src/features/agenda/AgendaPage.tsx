@@ -122,6 +122,7 @@ export default function AgendaPage(): JSX.Element | null {
             subjects={agenda.subjects}
             hours={visibleHours(agenda.schedule, false)}
             items={items}
+            holidays={agenda.holidays}
             now={now}
             onDayClick={(date) => openNewItem({ date: toDateKey(date) })}
             onItemClick={openItem}
@@ -139,6 +140,7 @@ export default function AgendaPage(): JSX.Element | null {
             month={anchor}
             items={items}
             subjects={agenda.subjects}
+            holidays={agenda.holidays}
             today={now}
             onPickDay={(date) => {
               setAnchor(date)

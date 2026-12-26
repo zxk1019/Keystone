@@ -1,5 +1,5 @@
-import { markAllPending, trackChanges, withCursor } from '@shared/sync'
-import { createDefaultData, type AppData } from '@shared/types'
+import { downloadAgain, markAllPending, trackChanges } from '@shared/sync'
+import { DATA_VERSION, createDefaultData, type AppData } from '@shared/types'
 import { isRecord, parseAppData } from '@shared/validation'
 import type { TextFile } from './textFile'
 
@@ -43,11 +43,11 @@ export class DataStore {
       store.save()
       return store
     }
-    if (isRecord(raw) && raw.version === 2) {
-      // Data from before habits. While this device had the old version it skipped the habits
-      // made on the other device, so the next sync downloads everything again to get them.
-      await file.copyAside('.v2')
-      const store = new DataStore(file, { ...data, sync: withCursor(data.sync, '') })
+    if (isRecord(raw) && raw.version !== DATA_VERSION) {
+      // Data from before the habits (2) or the holidays and the notes (3). While this device
+      // had the old version it skipped them, so the next sync downloads everything again.
+      await file.copyAside(`.v${raw.version}`)
+      const store = new DataStore(file, { ...data, sync: downloadAgain(data.sync) })
       store.save()
       return store
     }

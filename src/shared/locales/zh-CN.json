@@ -51,6 +51,8 @@
     "priority": "优先级",
     "topics": "考试范围（可选）",
     "topicsPlaceholder": "第3和第4单元，复习题",
+    "notes": "备注（可选）",
+    "notesPlaceholder": "作业要求、链接、要带的东西……",
     "done": "已完成",
     "errorTitle": "请输入标题。",
     "errorDate": "请选择日期。",
@@ -95,6 +97,7 @@
     "next": "下一节",
     "weekend": "今天没有课。周末愉快！",
     "noClasses": "今天没有课。",
+    "holiday": "今天不上课：{{name}}。",
     "noSchedule": "你还没有设置课表。",
     "pending": "待完成",
     "nothingPending": "今天和明天都没有待完成的任务。",
@@ -331,6 +334,20 @@
       "event": "活动"
     }
   },
+  "holidays": {
+    "title": "节假日和假期",
+    "empty": "标记不上课的日子，课表就不会显示。",
+    "add": "添加假期",
+    "edit": "编辑假期",
+    "name": "名称",
+    "namePlaceholder": "圣诞节",
+    "start": "开始",
+    "end": "结束",
+    "nameRequired": "请输入名称。",
+    "datesRequired": "请选择两个日期。",
+    "endBeforeStart": "结束日期不能早于开始日期。",
+    "deleteConfirm": "删除“{{name}}”？这些日子会重新显示课表。"
+  },
   "subjects": {
     "title": "科目",
     "add": "新建科目",
@@ -396,7 +413,7 @@
     },
     "schedule": {
       "title": "课表和科目",
-      "description": "创建科目并设置每周课表。",
+      "description": "创建科目，设置每周课表，并标记节假日和假期。",
       "open": "编辑课表"
     },
     "eyeBreak": {
@@ -441,6 +458,7 @@
       "enabled": "开启通知",
       "summaryTime": "每日概览",
       "overdueRepeat": "重复逾期提醒",
+      "overdueRepeatHint": "节假日和假期只会收到每日摘要。",
       "repeatEvery_one": "每小时",
       "repeatEvery_other": "每 {{count}} 小时",
       "repeatNever": "不重复",
@@ -510,14 +528,18 @@
     },
     "data": {
       "title": "数据",
-      "description": "你的数据保存在这台设备上；开启同步后也会保存在你的 Firebase 项目中。请不时做一次备份。",
+      "description": "你的数据保存在这台设备上；开启同步后也会保存在你的 Firebase 项目中。每日备份只保存在这台设备上：请不时导出一份，存放到别的地方。",
       "export": "导出备份",
       "import": "导入备份",
       "exported": "备份已保存到 {{path}}",
       "imported": "备份导入成功。",
       "invalid": "该文件不是有效的 Keystone 备份。",
       "error": "无法完成：{{message}}",
-      "shared": "备份已准备好，可以保存或发送。"
+      "shared": "备份已准备好，可以保存或发送。",
+      "daily": "每日备份",
+      "dailyHint": "每天使用应用时自动备份一次，保留最近 {{max}} 份。",
+      "dailyNone": "还没有备份。",
+      "restore": "恢复"
     }
   },
   "tray": {

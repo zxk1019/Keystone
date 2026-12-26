@@ -1,7 +1,8 @@
 import { useMemo, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSameDay, isSameMonth } from 'date-fns'
-import type { AgendaItem, Subject } from '@shared/types'
+import { holidayOn } from '@shared/holidays'
+import type { AgendaItem, Holiday, Subject } from '@shared/types'
 import { monthGrid, toDateKey, weekdayName } from '../../lib/dates'
 import { styleFor } from './subjectStyles'
 
@@ -12,6 +13,7 @@ interface MonthViewProps {
   month: Date
   items: Map<string, AgendaItem[]>
   subjects: Subject[]
+  holidays: Holiday[]
   today: Date
   onPickDay: (date: Date) => void
 }
@@ -20,6 +22,7 @@ export default function MonthView({
   month,
   items,
   subjects,
+  holidays,
   today,
   onPickDay
 }: MonthViewProps): JSX.Element {
@@ -51,10 +54,12 @@ export default function MonthView({
           const deadlines = (items.get(toDateKey(date)) ?? []).filter(
             (item) => item.type !== 'event'
           )
+          const holiday = holidayOn(holidays, toDateKey(date))
           const isToday = isSameDay(date, today)
-          const description = deadlines
-            .map((item) => `${t(`agenda.itemType.${item.type}`)}: ${item.title}`)
-            .join('\n')
+          const description = [
+            ...(holiday ? [holiday.name] : []),
+            ...deadlines.map((item) => `${t(`agenda.itemType.${item.type}`)}: ${item.title}`)
+          ].join('\n')
 
           return (
             <button
@@ -63,7 +68,9 @@ export default function MonthView({
               onClick={() => onPickDay(date)}
               title={description || undefined}
               aria-label={[fullDate.format(date), description].filter(Boolean).join('. ')}
-              className="flex flex-col items-start gap-1.5 border-b border-l border-zinc-200 p-2 text-left transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              className={`flex flex-col items-start gap-1.5 border-b border-l border-zinc-200 p-2 text-left transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900 ${
+                holiday ? 'bg-emerald-50/60 dark:bg-emerald-500/5' : ''
+              }`}
             >
               <span
                 className={`flex size-7 items-center justify-center rounded-full text-sm tabular-nums ${
@@ -76,6 +83,11 @@ export default function MonthView({
               >
                 {date.getDate()}
               </span>
+              {holiday && (
+                <span className="w-full truncate px-1 text-xs font-medium text-emerald-700 max-sm:px-0 max-sm:text-[10px] dark:text-emerald-400">
+                  {holiday.name}
+                </span>
+              )}
               {deadlines.length > 0 && (
                 <span className="flex flex-wrap items-center gap-1.5 px-1">
                   {deadlines.slice(0, MAX_DOTS).map((item) => {
