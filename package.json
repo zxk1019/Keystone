@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",
+    "@fontsource-variable/archivo": "^6.0.0",
     "date-fns": "^4.4.0",
     "electron-updater": "^6.8.11",
     "i18next": "^26.7.2",

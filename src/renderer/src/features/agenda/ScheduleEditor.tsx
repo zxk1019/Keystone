@@ -53,7 +53,7 @@ export default function ScheduleEditor(): JSX.Element | null {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
-        <div className="flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div className="flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl bg-white dark:bg-zinc-900">
           <WeekGrid
             columns={visibleWeekdays(schedule).map((weekday) => ({ weekday }))}
             slots={schedule}

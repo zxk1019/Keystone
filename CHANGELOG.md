@@ -7,6 +7,16 @@ Android APK on its [GitHub Release](https://github.com/zxk1019/Keystone/releases
 
 ## [Unreleased]
 
+### Changed
+
+- New design. Today shows the classes of the day as the stones of an arch, with the current one
+  raised and the time left inside; point at a stone to see its hours and room. When the classes
+  are over it shows the next day, and in the holidays the days around today.
+- Study builds the same arch with the blocks and breaks as you study.
+- New colors, font (Archivo, included in the app) and menu, in light and dark. Tasks are ticked
+  with a keystone and stay on screen for a moment, so a mistake can be undone.
+- The animations are turned off when the system asks for less motion.
+
 ## [1.7.0] - 2026-12-26
 
 **On Android, do not install this version straight away.** It does not install over 1.6.2 or

@@ -96,7 +96,7 @@ export default function AgendaPage(): JSX.Element | null {
           onClick={() => move(1)}
         />
         <Button onClick={() => setAnchor(new Date())}>{t('agenda.today')}</Button>
-        <h2 className="ml-2 text-lg font-medium">{title}</h2>
+        <h2 className="ml-2 text-lg font-bold font-stretch-[110%]">{title}</h2>
       </div>
 
       {view === 'week' && agenda.schedule.length === 0 && (
@@ -108,7 +108,7 @@ export default function AgendaPage(): JSX.Element | null {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-white dark:bg-zinc-900">
         {view === 'week' ? (
           <WeekGrid
             columns={weekdays.map((weekday, index) => ({

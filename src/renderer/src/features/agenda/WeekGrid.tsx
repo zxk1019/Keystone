@@ -104,8 +104,8 @@ export default function WeekGrid({
               </span>
               {column.date && (
                 <span
-                  className={`flex size-7 items-center justify-center rounded-full text-sm font-semibold ${
-                    isToday(column) ? 'bg-indigo-600 text-white' : ''
+                  className={`flex size-7 items-center justify-center text-sm font-semibold ${
+                    isToday(column) ? 'keystone bg-indigo-600 text-white' : ''
                   }`}
                 >
                   {column.date.getDate()}
@@ -250,7 +250,7 @@ function SlotBlock({
   const compact = height < 40
   const tooltip = [title, `${slot.start}–${slot.end}`, slot.room].filter(Boolean).join(' · ')
 
-  const className = `absolute inset-x-1 overflow-hidden rounded-md border-l-4 px-1.5 text-left text-xs leading-tight ${
+  const className = `absolute inset-x-1 overflow-hidden rounded-md px-2 text-left text-xs leading-tight ${
     styleFor(subject).block
   } ${compact ? 'flex items-center' : 'py-1'}`
 

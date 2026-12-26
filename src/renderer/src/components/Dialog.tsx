@@ -45,7 +45,7 @@ export default function Dialog({
     >
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-4 p-5">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-xl font-bold font-stretch-[110%]">{title}</h2>
           {children}
         </div>
         <div className="flex items-center justify-end gap-2 border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">

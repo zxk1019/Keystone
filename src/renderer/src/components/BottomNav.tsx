@@ -15,7 +15,18 @@ export default function BottomNav({ current, onSelect }: BottomNavProps): JSX.El
   const { t } = useTranslation()
 
   return (
-    <nav className="safe-bottom flex shrink-0 border-t border-zinc-200 bg-zinc-50 select-none md:hidden dark:border-zinc-800 dark:bg-zinc-900">
+    <nav className="safe-bottom flex shrink-0 relative border-t border-zinc-200 bg-page select-none md:hidden dark:border-zinc-800 dark:bg-zinc-950">
+      {/* Slides to the chosen section: its cell is as wide as the others */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 flex justify-center transition-[translate] duration-400 ease-spring"
+        style={{
+          width: `${100 / SECTIONS.length}%`,
+          translate: `${SECTIONS.indexOf(current) * 100}%`
+        }}
+      >
+        <span className="keystone h-1.5 w-6 bg-indigo-600 dark:bg-indigo-300" />
+      </span>
       {SECTIONS.map((section) => {
         const Icon = SECTION_ICONS[section]
         const active = section === current
@@ -25,8 +36,8 @@ export default function BottomNav({ current, onSelect }: BottomNavProps): JSX.El
             type="button"
             onClick={() => onSelect(section)}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-w-0 flex-1 flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-medium transition-colors ${
-              active ? 'text-indigo-700 dark:text-indigo-300' : 'text-zinc-500 dark:text-zinc-400'
+            className={`flex min-w-0 flex-1 flex-col items-center gap-1 pt-3 pb-1.5 text-[11px] font-medium transition-colors ${
+              active ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400'
             }`}
           >
             <Icon className="size-5" />

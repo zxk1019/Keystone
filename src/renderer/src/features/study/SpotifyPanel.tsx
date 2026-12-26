@@ -40,8 +40,8 @@ function PhoneSpotifyPanel(): JSX.Element {
   const playlist = useSettingsStore((state) => state.settings?.spotify.studyPlaylistUri ?? '')
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-      <h2 className="flex items-center gap-2 font-semibold">
+    <section className="flex flex-col gap-3">
+      <h2 className="flex items-center gap-2 text-xl font-bold font-stretch-[110%]">
         <Music2 className="size-4 text-emerald-600 dark:text-emerald-400" />
         {t('spotify.title')}
       </h2>
@@ -76,8 +76,8 @@ function SpotifyControlPanel(): JSX.Element | null {
   if (!status) return null
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-      <h2 className="flex items-center gap-2 font-semibold">
+    <section className="flex flex-col gap-3">
+      <h2 className="flex items-center gap-2 text-xl font-bold font-stretch-[110%]">
         <Music2 className="size-4 text-emerald-600 dark:text-emerald-400" />
         {t('spotify.title')}
       </h2>
@@ -291,7 +291,7 @@ function Player({ premium }: { premium: boolean }): JSX.Element {
       )}
 
       {noDevice && (
-        <div className="flex flex-col gap-2 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
+        <div className="flex flex-col gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-900">
           <p className="text-sm font-medium">
             {devices && devices.length > 0
               ? t('spotify.devicesTitle')

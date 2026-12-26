@@ -1,11 +1,14 @@
 import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BellOff } from 'lucide-react'
 import Button from '../../components/Button'
 import Dialog from '../../components/Dialog'
-import PageHeader from '../../components/PageHeader'
+import { platform } from '../../platform'
 import { useStudyStore } from '../../store/studyStore'
+import EyeBreakNotice from '../eyeBreak/EyeBreakNotice'
 import SpotifyPanel from './SpotifyPanel'
-import TimerCard from './TimerCard'
+import StudyModePicker from './StudyModePicker'
+import TimerArch from './TimerArch'
 
 const TECHNIQUES = [
   'activeRecall',
@@ -27,25 +30,45 @@ export default function StudyPage(): JSX.Element | null {
   if (!timer) return null
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-5 md:px-8 md:py-8">
-      <PageHeader title={t('nav.study')} />
+    <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 py-4 md:px-8 md:py-5">
+      <div>
+        <h1 className="sr-only">{t('nav.study')}</h1>
+        {/* On a phone the arch uses the whole width */}
+        <div className="-mx-4 md:mx-0">
+          <TimerArch timer={timer} />
+        </div>
+        <div className="mt-3 flex flex-col items-center gap-1 empty:hidden">
+          {timer.status === 'running' && timer.phase === 'focus' && (
+            <p className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+              <BellOff className="size-3.5" />
+              {t('study.silenced')}
+            </p>
+          )}
+          {/* With the 20-20-20 timer running, the timer itself is the eye break */}
+          {platform.capabilities.eyeBreak && !(timer.eyeRest && timer.status === 'running') && (
+            <EyeBreakNotice />
+          )}
+        </div>
+      </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-        <TimerCard timer={timer} />
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-2">
+        <StudyModePicker locked={timer.status !== 'idle'} />
         <SpotifyPanel />
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t('study.techniques.title')}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <h2 className="text-xl font-bold font-stretch-[110%]">{t('study.techniques.title')}</h2>
+        <div className="grid gap-x-12 sm:grid-cols-2">
           {TECHNIQUES.map((technique) => (
             <button
               key={technique}
               type="button"
               onClick={() => setOpen(technique)}
-              className="flex flex-col gap-1 rounded-xl border border-zinc-200 p-4 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-zinc-800 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/5"
+              className="group flex flex-col gap-0.5 border-t border-zinc-200 py-3 text-left dark:border-zinc-800"
             >
-              <span className="font-medium">{t(`study.techniques.items.${technique}.name`)}</span>
+              <span className="font-semibold group-hover:text-indigo-600 dark:group-hover:text-indigo-300">
+                {t(`study.techniques.items.${technique}.name`)}
+              </span>
               <span className="text-sm text-zinc-500 dark:text-zinc-400">
                 {t(`study.techniques.items.${technique}.summary`)}
               </span>

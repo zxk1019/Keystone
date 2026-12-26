@@ -26,7 +26,7 @@ export default function Switch({
       }`}
     >
       <span
-        className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${
+        className={`inline-block size-5 rounded-full bg-white shadow transition-transform duration-200 ease-spring ${
           checked ? 'translate-x-5.5' : 'translate-x-0.5'
         }`}
       />

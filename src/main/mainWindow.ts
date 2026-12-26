@@ -4,7 +4,7 @@ import { is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.ico?asset'
 
 // Same colors as the app background in main.css, so the window never flashes white in dark mode
-const BACKGROUND = { light: '#ffffff', dark: '#09090b' }
+const BACKGROUND = { light: '#eaeef2', dark: '#161c28' }
 
 /** The preload script every window of the app uses */
 export const PRELOAD_PATH = join(__dirname, '../preload/index.js')

@@ -1,22 +1,18 @@
 import { useMemo, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, FileText, ListChecks, Pencil, Plus } from 'lucide-react'
-import { daysUntil, toDateKey } from '@shared/dates'
-import { holidayOn } from '@shared/holidays'
-import { dueGroup, upcomingExams, urgentItems } from '@shared/items'
-import { currentAndNextSlot, sortSlots, timeToMinutes } from '@shared/schedule'
-import type { AgendaItem, Holiday, ScheduleSlot, Subject } from '@shared/types'
+import { Plus } from 'lucide-react'
+import { daysUntil } from '@shared/dates'
+import { upcomingExams, urgentItems } from '@shared/items'
+import type { AgendaItem, Subject } from '@shared/types'
 import Button from '../../components/Button'
-import Card from '../../components/Card'
-import PageHeader from '../../components/PageHeader'
+import { useLeavingTasks } from '../../hooks/useLeavingTasks'
 import { useNow } from '../../hooks/useNow'
-import { formatCountdown, formatLongDate, isoWeekday } from '../../lib/dates'
-import { slotTitle } from '../../lib/scheduleLayout'
+import { formatLongDate } from '../../lib/dates'
 import { useAgendaStore } from '../../store/agendaStore'
 import { useItemDialogStore } from '../../store/itemDialogStore'
-import { useNavigationStore } from '../../store/navigationStore'
-import { SUBJECT_STYLES, styleFor } from '../agenda/subjectStyles'
+import { styleFor } from '../agenda/subjectStyles'
 import TaskRow from '../tasks/TaskRow'
+import DayArch from './DayArch'
 
 export default function TodayPage(): JSX.Element | null {
   const { t, i18n } = useTranslation()
@@ -31,172 +27,111 @@ export default function TodayPage(): JSX.Element | null {
   if (!agenda) return null
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-5 md:px-8 md:py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <PageHeader title={t('nav.today')} />
-          <p className="mt-1 text-zinc-500 dark:text-zinc-400">
-            {formatLongDate(now, i18n.language)}
-          </p>
-        </div>
+    <div className="mx-auto flex max-w-5xl flex-col px-4 py-4 md:px-8 md:py-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-zinc-500 dark:text-zinc-400">{formatLongDate(now, i18n.language)}</p>
         <Button variant="primary" icon={Plus} onClick={() => openNew()}>
           {t('tasks.new')}
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-6">
-          <ClassesCard
-            schedule={agenda.schedule}
-            holiday={holidayOn(agenda.holidays, toDateKey(now))}
-            subjects={subjectById}
-            now={now}
-          />
-          <ExamsCard items={agenda.items} subjects={subjectById} now={now} />
-        </div>
-        <PendingCard items={agenda.items} subjects={subjectById} now={now} />
+      {/* On a phone the arch uses the whole width */}
+      <div className="-mx-4 mt-3 md:mx-0">
+        <DayArch agenda={agenda} subjects={subjectById} now={now} />
+      </div>
+
+      <div className="mt-7 grid grid-cols-1 items-start gap-x-12 gap-y-8 lg:grid-cols-[1.25fr_1fr]">
+        <Pending items={agenda.items} subjects={subjectById} now={now} />
+        <Exams items={agenda.items} subjects={subjectById} now={now} />
       </div>
     </div>
   )
 }
 
-interface CardProps {
+interface ListProps {
+  items: AgendaItem[]
   subjects: Map<string, Subject>
   now: Date
 }
 
-function ClassesCard({
-  schedule,
-  holiday,
-  subjects,
-  now
-}: CardProps & { schedule: ScheduleSlot[]; holiday?: Holiday }): JSX.Element {
-  const { t } = useTranslation()
-  const openScheduleEditor = useNavigationStore((state) => state.openScheduleEditor)
-  const weekday = isoWeekday(now)
-  const minutes = now.getHours() * 60 + now.getMinutes()
-  // In order of time: an imported backup can have them in any order
-  const todaySlots = sortSlots(schedule.filter((slot) => slot.weekday === weekday))
-  const { current, next } = currentAndNextSlot(todaySlots, minutes)
+const HEADING = 'mb-1 text-xl font-bold font-stretch-[110%]'
 
-  let empty: JSX.Element | null = null
-  if (schedule.length === 0) {
-    empty = (
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-        {t('today.noSchedule')}
-        <Button icon={Pencil} onClick={openScheduleEditor}>
-          {t('agenda.editSchedule')}
-        </Button>
-      </div>
-    )
-  } else if (holiday) {
-    empty = (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        {t('today.holiday', { name: holiday.name })}
-      </p>
-    )
-  } else if (todaySlots.length === 0) {
-    empty = (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        {t(weekday >= 6 ? 'today.weekend' : 'today.noClasses')}
-      </p>
-    )
-  }
+/** What is late or due today or tomorrow; each task says its date, so there are no groups. */
+function Pending({ items, subjects, now }: ListProps): JSX.Element {
+  const { t } = useTranslation()
+  const { leaving, onDoneChange, withLeaving } = useLeavingTasks()
+  const urgent = urgentItems(withLeaving(items), now)
 
   return (
-    <Card title={t('today.classes')} icon={CalendarClock}>
-      {empty ?? (
-        <ul className="flex flex-col gap-1">
-          {todaySlots.map((slot) => {
-            const subject = slot.subjectId ? subjects.get(slot.subjectId) : undefined
-            const isCurrent = slot.id === current?.id
-            const isNext = slot.id === next?.id
-            const isOver = timeToMinutes(slot.end) <= minutes
-            return (
-              <li
-                key={slot.id}
-                className={`flex items-center gap-3 rounded-lg px-2 py-1.5 ${
-                  isCurrent ? 'bg-indigo-50 dark:bg-indigo-500/10' : ''
-                } ${isOver ? 'opacity-50' : ''}`}
-              >
-                <span className="w-24 shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                  {slot.start}–{slot.end}
-                </span>
-                <span className={`h-8 w-1 shrink-0 rounded-full ${styleFor(subject).solid}`} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
-                    {slotTitle(slot, subjects)}
-                  </span>
-                  {slot.room && (
-                    <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
-                      {slot.room}
-                    </span>
-                  )}
-                </span>
-                {isCurrent && (
-                  <span className="shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white">
-                    {t('today.now')}
-                  </span>
-                )}
-                {isNext && (
-                  <span className="shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
-                    {t('today.next')}
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+    <section>
+      <h2 className={HEADING}>{t('today.pending')}</h2>
+      {urgent.length === 0 ? (
+        <p className="py-2 text-zinc-500 dark:text-zinc-400">{t('today.nothingPending')}</p>
+      ) : (
+        <div className="-ml-2">
+          {urgent.map((item) => (
+            <TaskRow
+              key={item.id}
+              item={item}
+              subject={item.subjectId ? subjects.get(item.subjectId) : undefined}
+              today={now}
+              leaving={leaving.has(item.id)}
+              onDoneChange={onDoneChange}
+            />
+          ))}
+        </div>
       )}
-    </Card>
+    </section>
   )
 }
 
-/** Red when it is very close, amber within a week, neutral otherwise */
-function countdownStyle(days: number): string {
-  if (days <= 2) return 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300'
-  if (days <= 7) return 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200'
-  return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
-}
-
-function ExamsCard({ items, subjects, now }: CardProps & { items: AgendaItem[] }): JSX.Element {
+function Exams({ items, subjects, now }: ListProps): JSX.Element {
   const { t, i18n } = useTranslation()
   const openEdit = useItemDialogStore((state) => state.openEdit)
   const exams = upcomingExams(items, now)
 
   return (
-    <Card title={t('today.exams')} icon={FileText}>
+    <section>
+      <h2 className={HEADING}>{t('today.exams')}</h2>
       {exams.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('today.noExams')}</p>
+        <p className="py-2 text-zinc-500 dark:text-zinc-400">{t('today.noExams')}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul>
           {exams.map((exam) => {
             const subject = exam.subjectId ? subjects.get(exam.subjectId) : undefined
+            const days = daysUntil(exam.date, now)
             return (
               <li key={exam.id}>
                 <button
                   type="button"
                   onClick={() => openEdit(exam)}
-                  className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                  className="group flex w-full items-center gap-4 rounded-lg py-2 text-left"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{exam.title}</span>
-                    <span className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                      {subject && (
-                        <>
-                          <span
-                            className={`size-2 shrink-0 rounded-full ${SUBJECT_STYLES[subject.color].solid}`}
-                          />
-                          <span className="truncate">{subject.name}</span>
-                        </>
-                      )}
-                      {exam.topics && <span className="truncate">· {exam.topics}</span>}
-                    </span>
-                  </span>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${countdownStyle(daysUntil(exam.date, now))}`}
+                    className={`flex w-14 shrink-0 flex-col items-end leading-none ${styleFor(subject).number}`}
                   >
-                    {formatCountdown(exam.date, now, i18n.language)}
+                    {days === 0 ? (
+                      <span className="text-lg font-bold">
+                        {new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' })
+                          .format(0, 'day')
+                          .replace(/^./, (letter) => letter.toLocaleUpperCase(i18n.language))}
+                      </span>
+                    ) : (
+                      <>
+                        <span className="text-3xl font-bold tabular-nums font-stretch-[112%]">
+                          {days}
+                        </span>
+                        <span className="mt-0.5 text-xs">{t('today.days', { count: days })}</span>
+                      </>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[0.95rem] font-medium group-hover:underline">
+                      {exam.title}
+                    </span>
+                    <span className="block truncate text-[0.8rem] text-zinc-500 dark:text-zinc-400">
+                      {[subject?.name, exam.topics].filter(Boolean).join('. ')}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -204,45 +139,6 @@ function ExamsCard({ items, subjects, now }: CardProps & { items: AgendaItem[] }
           })}
         </ul>
       )}
-    </Card>
-  )
-}
-
-function PendingCard({ items, subjects, now }: CardProps & { items: AgendaItem[] }): JSX.Element {
-  const { t } = useTranslation()
-  const urgent = urgentItems(items, now)
-  const groups = (['overdue', 'today', 'tomorrow'] as const)
-    .map((key) => ({ key, items: urgent.filter((item) => dueGroup(item, now) === key) }))
-    .filter((group) => group.items.length > 0)
-
-  return (
-    <Card title={t('today.pending')} icon={ListChecks}>
-      {groups.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('today.nothingPending')}</p>
-      ) : (
-        groups.map((group) => (
-          <div key={group.key} className="flex flex-col gap-0.5">
-            <h3
-              className={`px-2 text-xs font-semibold tracking-wide uppercase ${
-                group.key === 'overdue'
-                  ? 'text-red-600 dark:text-red-400'
-                  : 'text-zinc-500 dark:text-zinc-400'
-              }`}
-            >
-              {t(`tasks.group.${group.key}`)}
-            </h3>
-            {group.items.map((item) => (
-              <TaskRow
-                key={item.id}
-                item={item}
-                subject={item.subjectId ? subjects.get(item.subjectId) : undefined}
-                today={now}
-                showDate={group.key === 'overdue'}
-              />
-            ))}
-          </div>
-        ))
-      )}
-    </Card>
+    </section>
   )
 }

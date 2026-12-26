@@ -40,7 +40,7 @@ export default function HabitMonth({
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="overflow-hidden rounded-xl bg-white dark:bg-zinc-900">
         <div className="grid grid-cols-7 border-b border-zinc-200 dark:border-zinc-800">
           {[1, 2, 3, 4, 5, 6, 7].map((weekday) => (
             <div

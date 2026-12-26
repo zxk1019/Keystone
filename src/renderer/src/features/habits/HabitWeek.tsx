@@ -18,7 +18,7 @@ interface HabitWeekProps {
 }
 
 // The day names sit above the cells: same padding and border as the rows below
-const ROW = 'flex flex-col gap-3 border px-3 md:flex-row md:items-center md:gap-4'
+const ROW = 'flex flex-col gap-3 border-t md:flex-row md:items-center md:gap-4'
 const TITLE_WIDTH = 'md:w-56 md:shrink-0'
 
 /** One row per habit and one column per day, as in the Agenda's week. */
@@ -34,7 +34,7 @@ export default function HabitWeek({
   const { i18n } = useTranslation()
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <div className={`${ROW} border-transparent`} aria-hidden="true">
         <div className={`hidden ${TITLE_WIDTH} md:block`} />
         <div className="grid flex-1 grid-cols-7 gap-1.5">
@@ -45,8 +45,8 @@ export default function HabitWeek({
             >
               <span>{weekdayName(isoWeekday(date), i18n.language, 'short')}</span>
               <span
-                className={`flex size-6 items-center justify-center rounded-full tabular-nums ${
-                  isSameDay(date, today) ? 'bg-indigo-600 font-semibold text-white' : ''
+                className={`flex size-6 items-center justify-center tabular-nums ${
+                  isSameDay(date, today) ? 'keystone bg-indigo-600 font-semibold text-white' : ''
                 }`}
               >
                 {date.getDate()}
@@ -57,10 +57,7 @@ export default function HabitWeek({
       </div>
 
       {habits.map((habit) => (
-        <div
-          key={habit.id}
-          className={`${ROW} rounded-xl border-zinc-200 py-3 dark:border-zinc-800`}
-        >
+        <div key={habit.id} className={`${ROW} border-zinc-200 py-4 dark:border-zinc-800`}>
           <HabitTitle
             habit={habit}
             streak={streaks.get(habit.id) ?? { current: 0, best: 0 }}

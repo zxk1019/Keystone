@@ -104,7 +104,7 @@ export default function App(): JSX.Element | null {
 
   return (
     // Phones: content with the navigation at the bottom. Wider screens: sidebar on the left
-    <div className="safe-area flex h-dvh flex-col bg-white text-zinc-900 md:flex-row dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="safe-area flex h-dvh flex-col bg-page text-zinc-900 md:flex-row dark:bg-zinc-950 dark:text-zinc-100">
       <Sidebar current={section} onSelect={goTo} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <UpdateBanner />

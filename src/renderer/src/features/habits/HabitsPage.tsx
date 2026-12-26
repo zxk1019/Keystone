@@ -128,7 +128,7 @@ export default function HabitsPage(): JSX.Element | null {
               onClick={() => move(1)}
             />
             <Button onClick={() => setAnchor(new Date())}>{t('agenda.today')}</Button>
-            <h2 className="ml-2 text-lg font-medium">{title}</h2>
+            <h2 className="ml-2 text-lg font-bold font-stretch-[110%]">{title}</h2>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">{t('habits.markHint')}</p>
 

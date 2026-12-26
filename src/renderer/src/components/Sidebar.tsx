@@ -1,10 +1,10 @@
-import type { JSX } from 'react'
+import { useLayoutEffect, useRef, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { remainingMs } from '@shared/studyTimer'
 import { useNow } from '../hooks/useNow'
 import { formatCountdown } from '../lib/time'
 import { useStudyStore } from '../store/studyStore'
-import { MAIN_SECTIONS, SECTION_ICONS, type SectionId } from '../sections'
+import { MAIN_SECTIONS, type SectionId } from '../sections'
 import KeystoneLogo from './KeystoneLogo'
 
 interface SidebarProps {
@@ -14,12 +14,32 @@ interface SidebarProps {
 
 export default function Sidebar({ current, onSelect }: SidebarProps): JSX.Element {
   const { t } = useTranslation()
+  const nav = useRef<HTMLElement>(null)
+  const marker = useRef<HTMLSpanElement>(null)
+
+  // The marker slides to the chosen section; it also follows it when the window changes height
+  useLayoutEffect(() => {
+    const place = (): void => {
+      const active = nav.current?.querySelector<HTMLElement>('[aria-current]')
+      if (!active || !marker.current) return
+      const middle = active.offsetTop + active.offsetHeight / 2
+      marker.current.style.translate = `0 ${middle - marker.current.offsetHeight / 2}px`
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [current])
 
   return (
-    <nav className="hidden w-56 shrink-0 flex-col md:flex border-r border-zinc-200 bg-zinc-50 px-3 py-5 select-none dark:border-zinc-800 dark:bg-zinc-900">
+    <nav ref={nav} className="relative hidden w-52 shrink-0 flex-col px-3 py-6 select-none md:flex">
+      <span
+        ref={marker}
+        aria-hidden="true"
+        className="absolute top-0 left-0 h-5 w-2.5 bg-indigo-600 transition-[translate] duration-400 ease-spring [clip-path:polygon(0_0,100%_13%,100%_87%,0_100%)] dark:bg-indigo-300"
+      />
       <div className="mb-6 flex items-center gap-2 px-3">
-        <KeystoneLogo className="size-6 text-indigo-600 dark:text-indigo-400" />
-        <span className="text-lg font-semibold tracking-tight">{t('app.name')}</span>
+        <KeystoneLogo className="size-6 text-indigo-600 dark:text-indigo-300" />
+        <span className="text-lg font-bold font-stretch-[112%]">{t('app.name')}</span>
       </div>
 
       <ul className="flex flex-col gap-1">
@@ -53,20 +73,18 @@ interface NavButtonProps {
 
 function NavButton({ section, active, onClick }: NavButtonProps): JSX.Element {
   const { t } = useTranslation()
-  const Icon = SECTION_ICONS[section]
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] font-medium transition-colors ${
         active
-          ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
-          : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+          ? 'text-zinc-900 dark:text-zinc-100'
+          : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
       }`}
     >
-      <Icon className="size-5" />
       {t(`nav.${section}`)}
       {section === 'study' && <StudyCountdown className="ml-auto" />}
     </button>

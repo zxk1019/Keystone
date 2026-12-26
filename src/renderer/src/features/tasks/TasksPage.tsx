@@ -5,6 +5,7 @@ import { AGENDA_ITEM_TYPES, type AgendaItemType } from '@shared/types'
 import Button from '../../components/Button'
 import PageHeader from '../../components/PageHeader'
 import { inputClass, segmentClass, segmentedClass } from '../../components/styles'
+import { useLeavingTasks } from '../../hooks/useLeavingTasks'
 import { useNow } from '../../hooks/useNow'
 import { buildSections, type StatusFilter } from '../../lib/taskSections'
 import { useAgendaStore } from '../../store/agendaStore'
@@ -26,6 +27,8 @@ export default function TasksPage(): JSX.Element | null {
   const [type, setType] = useState<AgendaItemType | 'all'>('all')
   const [subject, setSubject] = useState<SubjectFilter>('all')
 
+  const { leaving, onDoneChange, withLeaving } = useLeavingTasks()
+
   const subjectById = useMemo(
     () => new Map((agenda?.subjects ?? []).map((s) => [s.id, s])),
     [agenda]
@@ -38,7 +41,7 @@ export default function TasksPage(): JSX.Element | null {
       (type === 'all' || item.type === type) &&
       (subject === 'all' || (subject === 'none' ? !item.subjectId : item.subjectId === subject))
   )
-  const sections = buildSections(filtered, status, now)
+  const sections = buildSections(withLeaving(filtered), status, now)
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-5 md:px-8 md:py-8">
@@ -102,14 +105,14 @@ export default function TasksPage(): JSX.Element | null {
         sections.map((section) => (
           <section key={section.key} className="flex flex-col gap-1">
             <h2
-              className={`px-2 text-xs font-semibold tracking-wide uppercase ${
-                section.key === 'overdue'
-                  ? 'text-red-600 dark:text-red-400'
-                  : 'text-zinc-500 dark:text-zinc-400'
+              className={`text-lg font-bold font-stretch-[110%] ${
+                section.key === 'overdue' ? 'text-red-600 dark:text-red-400' : ''
               }`}
             >
               {t(`tasks.group.${section.key}`)}
-              <span className="ml-2 font-normal">{section.items.length}</span>
+              <span className="ml-2 text-base font-normal text-zinc-500 dark:text-zinc-400">
+                {section.items.length}
+              </span>
             </h2>
             {section.items.map((item) => (
               <TaskRow
@@ -118,6 +121,8 @@ export default function TasksPage(): JSX.Element | null {
                 subject={item.subjectId ? subjectById.get(item.subjectId) : undefined}
                 today={now}
                 showDate={section.key !== 'today' && section.key !== 'tomorrow'}
+                leaving={leaving.has(item.id)}
+                onDoneChange={onDoneChange}
               />
             ))}
           </section>

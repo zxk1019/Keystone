@@ -17,7 +17,7 @@ export default function ItemChip({
   const { t } = useTranslation()
   const Icon = TYPE_ICONS[item.type]
   const typeName = t(`agenda.itemType.${item.type}`)
-  const className = `relative z-10 flex w-full items-center gap-1 rounded border-l-2 px-1.5 py-0.5 text-left text-xs ${styleFor(subject).block} ${
+  const className = `relative z-10 flex w-full items-center gap-1 rounded px-1.5 py-0.5 text-left text-xs ${styleFor(subject).chip} ${
     item.done ? 'line-through opacity-50' : ''
   }`
   const content = (

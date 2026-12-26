@@ -109,7 +109,7 @@ export default function SubjectDialog({
 
           {/* How the classes of this subject will look in the timetable */}
           <div
-            className={`rounded-md border-l-4 px-2 py-1.5 text-xs font-semibold ${SUBJECT_STYLES[color].block}`}
+            className={`rounded-md px-2 py-1.5 text-xs font-semibold ${SUBJECT_STYLES[color].block}`}
           >
             {name.trim() || t('subjects.namePlaceholder')}
           </div>

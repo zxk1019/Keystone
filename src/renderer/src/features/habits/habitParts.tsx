@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Flame, Trophy, X } from 'lucide-react'
 import { canMark, type HabitStreak } from '@shared/habits'
@@ -84,6 +84,8 @@ export function MarkCell({
   className?: string
 }): JSX.Element {
   const { t, i18n } = useTranslation()
+  // Only the marks made now fall into place, not the ones that were already there
+  const [clicked, setClicked] = useState(false)
   const markable = canMark(habit, date, today)
   const isToday = toDateKey(date) === toDateKey(today)
   const future = toDateKey(date) > toDateKey(today)
@@ -97,21 +99,26 @@ export function MarkCell({
     ? MARK_STYLES[status]
     : markable
       ? 'border-2 border-zinc-300 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:border-zinc-500 dark:hover:bg-zinc-800'
-      : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600'
+      : 'bg-zinc-200/50 text-zinc-400 dark:bg-zinc-800/50 dark:text-zinc-600'
 
   return (
     <button
       type="button"
       disabled={!markable}
-      onClick={onClick}
+      onClick={() => {
+        setClicked(true)
+        onClick()
+      }}
       aria-label={label}
       title={label}
       className={`flex items-center justify-center rounded-lg transition-colors disabled:cursor-default ${look} ${
         !markable && status ? 'opacity-40' : ''
-      } ${isToday ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-offset-zinc-950' : ''} ${className}`}
+      } ${isToday ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-page dark:ring-offset-zinc-950' : ''} ${className}`}
     >
-      {status === 'done' && <Check className="size-5" strokeWidth={3} />}
-      {status === 'missed' && <X className="size-5" strokeWidth={3} />}
+      {status === 'done' && (
+        <Check className={`size-5 ${clicked ? 'fit-in' : ''}`} strokeWidth={3} />
+      )}
+      {status === 'missed' && <X className={`size-5 ${clicked ? 'fit-in' : ''}`} strokeWidth={3} />}
       {!status && !markable && state === 'notDue' && <span aria-hidden="true">–</span>}
     </button>
   )

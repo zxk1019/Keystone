@@ -73,9 +73,9 @@ export default function MonthView({
               }`}
             >
               <span
-                className={`flex size-7 items-center justify-center rounded-full text-sm tabular-nums ${
+                className={`flex size-7 items-center justify-center text-sm tabular-nums ${
                   isToday
-                    ? 'bg-indigo-600 font-semibold text-white'
+                    ? 'keystone bg-indigo-600 font-semibold text-white'
                     : isSameMonth(date, month)
                       ? ''
                       : 'text-zinc-400 dark:text-zinc-600'

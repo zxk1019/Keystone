@@ -1,4 +1,55 @@
+@import '@fontsource-variable/archivo/wdth.css';
 @import 'tailwindcss';
+
+/*
+ * The colors of the app: the gray of stone, with a touch of blue, and the indigo of the logo.
+ * The page is --color-page; the names of Tailwind stay, so every screen follows this palette.
+ */
+@theme {
+  --font-sans:
+    'Archivo Variable', 'Segoe UI', system-ui, 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+
+  --color-page: #eaeef2;
+  --color-zinc-50: #f5f7fa;
+  --color-zinc-100: #e0e6ed;
+  --color-zinc-200: #ccd5df;
+  --color-zinc-300: #b4c0ce;
+  --color-zinc-400: #93a0b5;
+  --color-zinc-500: #5a6680;
+  --color-zinc-600: #47536b;
+  --color-zinc-700: #37435a;
+  --color-zinc-800: #2b364a;
+  --color-zinc-900: #1e2635;
+  --color-zinc-950: #161c28;
+
+  --color-indigo-50: #ecebfb;
+  --color-indigo-100: #dedcf8;
+  --color-indigo-200: #c4c1f3;
+  --color-indigo-300: #a9a5f3;
+  --color-indigo-400: #8883ee;
+  --color-indigo-500: #615be0;
+  --color-indigo-600: #3d38c9;
+  --color-indigo-700: #322ea8;
+  --color-indigo-800: #2a2786;
+  --color-indigo-900: #232169;
+  --color-indigo-950: #171546;
+
+  /* The strong shade of each subject (see subjectStyles.ts), calmer than the ones of Tailwind */
+  --color-red-600: #bf3232;
+  --color-orange-500: #ec7a2c;
+  --color-amber-400: #f0b323;
+  --color-lime-500: #92c02f;
+  --color-emerald-700: #0e734f;
+  --color-teal-500: #2fab9f;
+  --color-cyan-400: #52c4dc;
+  --color-sky-500: #45a3e2;
+  --color-blue-600: #366cd6;
+  --color-violet-600: #7b50df;
+  --color-pink-600: #c93d80;
+
+  --ease-settle: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
 
 /* Dark mode follows the data-theme attribute set by useApplySettings */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -39,6 +90,77 @@ body {
 @media (min-width: 48rem) {
   .safe-area {
     padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The shape of the logo, for the marker of the navigation and the date of today */
+@utility keystone {
+  clip-path: polygon(0 0, 100% 0, 87% 100%, 13% 100%);
+}
+
+/* Something that has just been marked falls into its place */
+@utility fit-in {
+  animation: fit-in 0.38s var(--ease-spring);
+}
+@keyframes fit-in {
+  from {
+    transform: translateY(-0.5rem) scale(1.12);
+  }
+}
+
+/* The text under the arch when it changes */
+@utility change-in {
+  animation: change-in 0.22s var(--ease-settle);
+}
+@keyframes change-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+/* A task that has just been done closes its space after showing the tick */
+.leaving-row {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.leaving-row > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.leaving-row[data-leaving='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s var(--ease-settle) 0.45s,
+    opacity 0.25s 0.4s;
+}
+
+/* Dialogs come up a little when they open */
+dialog[open],
+dialog[open]::backdrop {
+  transition:
+    opacity 0.2s var(--ease-settle),
+    transform 0.2s var(--ease-settle);
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* For those who ask their system for less movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

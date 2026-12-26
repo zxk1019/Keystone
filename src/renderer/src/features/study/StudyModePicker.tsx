@@ -42,7 +42,7 @@ export default function StudyModePicker({ locked }: { locked: boolean }): JSX.El
         aria-label={t('study.mode.title')}
         // The look of segmentedClass, but as a grid so the three options fit a narrow phone; the
         // labels go under the icons until the picker is wide enough (@md) to have them beside
-        className="grid grid-cols-3 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800"
+        className="grid grid-cols-3 rounded-lg bg-zinc-200/70 p-1 dark:bg-zinc-800"
       >
         {STUDY_MODES.map((option) => {
           const Icon = ICONS[option]
@@ -63,13 +63,13 @@ export default function StudyModePicker({ locked }: { locked: boolean }): JSX.El
         })}
       </div>
 
-      <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">
         {locked ? t('study.mode.locked') : t(`study.mode.${mode}Hint`)}
       </p>
 
       {/* Only the PC has the dark screens. It can change while the timer runs */}
       {mode === 'computer' && platform.capabilities.eyeBreak && (
-        <div className="flex items-center justify-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <div className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
           <Switch
             checked={settings.eyeBreak.studyRestScreen}
             onChange={(studyRestScreen) =>
@@ -82,7 +82,7 @@ export default function StudyModePicker({ locked }: { locked: boolean }): JSX.El
       )}
 
       {mode === 'custom' && (
-        <div className="flex justify-center gap-3">
+        <div className="flex gap-3">
           {(['focusMinutes', 'breakMinutes'] as const).map((key) => (
             <Field key={key} label={t(`study.mode.${key}`)}>
               <input
