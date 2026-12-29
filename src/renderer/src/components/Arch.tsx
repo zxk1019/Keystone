@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode
+} from 'react'
 import {
   NARROW_ARCH,
   WIDE_ARCH,
@@ -61,6 +69,8 @@ let entered = false
 
 const still = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const LABEL = 'pointer-events-none font-semibold [dominant-baseline:central] [text-anchor:middle]'
+
 export default function Arch({
   label,
   stones,
@@ -68,6 +78,7 @@ export default function Arch({
   onPick,
   children
 }: ArchProps): JSX.Element {
+  const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const group = useRef<SVGGElement>(null)
   const motions = useRef<Motion[]>([])
@@ -184,15 +195,22 @@ export default function Arch({
                   strokeWidth={size.corner}
                   className={`${stone.color.stone} ${stone.part > 0 ? '' : 'invisible'}`}
                 />
-                <text
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className={`pointer-events-none font-semibold ${
-                    stone.part > 0.7 ? stone.color.ink : 'fill-zinc-900 dark:fill-zinc-100'
-                  }`}
-                >
-                  {labels[index].text}
-                </text>
+                {stone.part < 1 && (
+                  <text className={`${LABEL} fill-zinc-900 dark:fill-zinc-100`}>
+                    {labels[index].text}
+                  </text>
+                )}
+                {/* The part of the name over the filled part, in the color that is read there */}
+                {stone.part > 0 && (
+                  <>
+                    <clipPath id={`${id}${index}`}>
+                      <path />
+                    </clipPath>
+                    <g clipPath={`url(#${id}${index})`}>
+                      <text className={`${LABEL} ${stone.color.ink}`}>{labels[index].text}</text>
+                    </g>
+                  </>
+                )}
               </g>
             ))}
           </g>
@@ -233,7 +251,7 @@ function paintStone(
   labelScale: number
 ): void {
   if (!(element instanceof SVGGElement)) return
-  const [outline, filled, text] = element.children
+  const [outline, filled] = element.children
   const pose = {
     from: motion.from.value,
     to: motion.to.value,
@@ -244,12 +262,15 @@ function paintStone(
   element.style.opacity = String(Math.min(1, Math.max(0, motion.opacity.value)))
   outline.setAttribute('d', drawing.outline)
   filled.setAttribute('d', drawing.filled)
+  element.querySelector('clipPath > path')?.setAttribute('d', drawing.filled)
   const { x, y, angle, size: fontSize } = drawing.text
-  text.setAttribute('font-size', (fontSize * labelScale).toFixed(2))
-  text.setAttribute(
-    'transform',
-    `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(2)})`
-  )
+  for (const text of element.querySelectorAll('text')) {
+    text.setAttribute('font-size', (fontSize * labelScale).toFixed(2))
+    text.setAttribute(
+      'transform',
+      `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(2)})`
+    )
+  }
 }
 
 /** The big text under the arch: smaller for long names, so they fit in two lines. */
