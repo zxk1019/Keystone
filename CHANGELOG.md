@@ -7,6 +7,11 @@ Android APK on its [GitHub Release](https://github.com/zxk1019/Keystone/releases
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-29
+
+On Android, if you come from 1.6.2 or older, follow the steps of 1.7.0 below before installing it,
+or you will lose the data on the phone.
+
 ### Changed
 
 - New design. Today shows the classes of the day as the stones of an arch, with the current one
@@ -182,7 +187,8 @@ First version for Windows.
 - Backups that you can export and import, and an installer that keeps your data when you
   uninstall the app.
 
-[Unreleased]: https://github.com/zxk1019/Keystone/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/zxk1019/Keystone/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/zxk1019/Keystone/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/zxk1019/Keystone/compare/v1.6.2...v1.7.0
 [1.6.2]: https://github.com/zxk1019/Keystone/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/zxk1019/Keystone/compare/v1.6.0...v1.6.1
