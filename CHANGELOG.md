@@ -17,6 +17,11 @@ Android APK on its [GitHub Release](https://github.com/zxk1019/Keystone/releases
   with a keystone and stay on screen for a moment, so a mistake can be undone.
 - The animations are turned off when the system asks for less motion.
 
+### Fixed
+
+- Android: with the theme set to System, the clock and icons of the status bar could not be read
+  after the phone turned dark with the app open.
+
 ## [1.7.0] - 2026-12-26
 
 **On Android, do not install this version straight away.** It does not install over 1.6.2 or

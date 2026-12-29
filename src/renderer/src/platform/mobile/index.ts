@@ -228,6 +228,10 @@ async function start(): Promise<Services> {
   })
 
   applySystemBars(settings.get().theme)
+  // Capacitor keeps the icons of the old theme when the phone turns dark with the app open
+  window
+    .matchMedia('(prefers-color-scheme: dark)')
+    .addEventListener('change', () => applySystemBars(settings.get().theme))
   // Not awaited: the screens can open while Android asks for the notification permission
   void notifier.start()
   sync.start()

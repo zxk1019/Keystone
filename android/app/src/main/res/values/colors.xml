@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the background of the app in main.css: it shows behind the system bars on
+         phones with an old WebView (before 140) -->
+    <color name="page">#EAEEF2</color>
+</resources>
